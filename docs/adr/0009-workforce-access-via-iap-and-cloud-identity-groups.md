@@ -15,6 +15,7 @@ Yu answered the access consult on 2026-11-30:
 - A public `run.app` URL is acceptable when IAP checks every request.
 - "Gate the app by a Google Group at IAP, and have aw-api read roles from the Cloud Identity Groups API with its own service account and a 60-second cache."
 - The organization's Workspace edition is not known yet. "Ideally, no matter what Google Workspace edition should work."
+- "Yes, give dev, QA and prod their own three groups (for example agent-users-dev), with the addresses set per environment."
 
 [ADR 0003](0003-pilot-decisions.md) allows a separate test tenant or an OU, and it bans binding human users in infrastructure until named owners exist. [ADR 0007](0007-dev-c-06-ownership.md), still Proposed, lifts that ban for C-06 in `dev`.
 
@@ -26,9 +27,9 @@ The approval role check (`rolesFor` in `apps/api/src/routes/approvals.ts`) has o
 
 ## Decision
 
-**Gate.** IAP runs directly on Cloud Run in dev, QA and prod, and binds one group, `agent-users`. The `agent-reviewers` and `agent-admins` groups nest inside it, so their members also pass the gate.
+**Gate.** IAP runs directly on Cloud Run in dev, QA and prod. Each environment has its own three groups, `agent-users-<env>`, `agent-reviewers-<env>` and `agent-admins-<env>`, and never uses another environment's groups. Its aw-api settings and Terraform tfvars set the addresses. IAP binds `agent-users-<env>` through the environment's `iap_members` variable. The two role groups nest inside `agent-users-<env>`, so their members also pass the gate.
 
-**Roles.** aw-api reads roles from the Cloud Identity Groups API with [`groups.memberships.list`](https://docs.cloud.google.com/identity/docs/reference/rest/v1/groups.memberships/list) on the three role groups. It calls the API as its own service account, which holds the Workspace Groups Reader admin role. Nothing uses domain-wide delegation. A nested group is listed as a member, and aw-api expands it itself.
+**Roles.** aw-api reads roles from the Cloud Identity Groups API with [`groups.memberships.list`](https://docs.cloud.google.com/identity/docs/reference/rest/v1/groups.memberships/list) starting from its environment's three groups. It calls the API as its own service account, which holds the Workspace Groups Reader admin role. Nothing uses domain-wide delegation. A nested group is listed as a member, and aw-api expands it itself.
 
 **Cache.** aw-api keeps one snapshot of the three expanded groups and fails closed. A snapshot's age counts from the start of its refresh. aw-api refreshes well before 60 s, never caches a failed refresh, and never uses a snapshot older than 60 s. When no snapshot is younger than 60 s, the request gets no roles or a 503.
 
@@ -44,7 +45,7 @@ The approval role check (`rolesFor` in `apps/api/src/routes/approvals.ts`) has o
 - **Admin SDK Directory API with domain-wide delegation.** Rejected. [RFC-001 section 5.3](../rfcs/RFC-001-Enterprise-Gemini-Style-Agent-Platform.md#53-oauth-20-for-workspace-apis) keeps domain-wide delegation out of scope by default.
 - **Transitive membership calls, `checkTransitiveMembership` or `searchTransitiveGroups`.** Rejected. Google documents both ([check][check-transitive], [search][search-transitive]) only for Workspace Enterprise Standard, Enterprise Plus and Enterprise for Education, and for Cloud Identity Premium. Other editions get 403.
 - **Admin SDK Directory [`members.hasMember`](https://developers.google.com/workspace/admin/directory/reference/rest/v1/members/hasMember), with an admin role on the service account.** Rejected. Google expands nesting, but each check covers one user and one group, so calls grow with users against a [limit](https://developers.google.com/workspace/admin/directory/v1/limits) of 2,400 queries per minute per user per project. Listing takes one call per 1,000 members of each group.
-- **Flat role groups and one direct membership check.** Rejected. Every reviewer and admin must also be added to `agent-users` by hand. A group that an admin nests anyway leaves its members with no roles.
+- **Flat role groups and one direct membership check.** Rejected. Every reviewer and admin must also be added to `agent-users-<env>` by hand. A group that an admin nests anyway leaves its members with no roles.
 - **A group gate at IAP and no roles in the app.** Rejected. It cannot tell a reviewer or an admin from an employee.
 - **A role table in the app.** Rejected. It is a second source of truth next to the Workspace groups.
 - **A load balancer in front of IAP.** Rejected. It adds cost, and it changes the IAP audience that `createIapVerifier` checks.
@@ -53,16 +54,16 @@ The approval role check (`rolesFor` in `apps/api/src/routes/approvals.ts`) has o
 
 - A Workspace admin does these steps by hand, outside Terraform, like the other items in [DESIGN.md section 9](../../infra/terraform/DESIGN.md#9-what-stays-manual-console-by-yu):
   - create the test OU;
-  - create `agent-users`, `agent-reviewers` and `agent-admins`, with the two role groups nested in `agent-users`;
-  - assign the Groups Reader admin role to the aw-api service account;
+  - create the nine groups, nested as **Gate** describes;
+  - assign the Groups Reader admin role to each environment's aw-api service account;
   - set up the Internal IAP brand and OAuth consent screen.
 - Each project enables `cloudidentity.googleapis.com`. Google publishes no request quota for that API, so read it on the project's quota page in the Cloud console.
 - A new `DIRECTORY_PROVIDER` setting, read by `loadConfig` in `apps/api/src/config.ts`, chooses the role source. Prod-like environments use the Cloud Identity Groups API, and the fake directory stays for the local stack and CI.
-- In `apps/api/src/auth/directory.ts`, `maxSnapshotAgeMs` drops from 300 s to 60 s, and the `@company.example` group addresses in `roleGroups` become settings.
+- In `apps/api/src/auth/directory.ts`, `maxSnapshotAgeMs` drops from 300 s to 60 s, and the `@company.example` addresses in `roleGroups` become per-environment settings.
+- Only `dev` has an `iap_members` variable today, in `infra/terraform/environments/dev/variables.tf`. QA and prod add it with their Terraform environments.
 - The role lookup works on any Workspace edition. The `groups.memberships.list` reference names no edition requirement, and a service account can hold any admin role except Super Admin ([assign roles][assign-roles]).
 - Before Accept:
-  - In `dev`, confirm that Groups Reader can list the three groups and that `agent-users` lists the two role groups as members. Google's [Groups API setup guide](https://docs.cloud.google.com/identity/docs/how-to/setup) uses the broader Group Administrator role.
-  - Decide whether each environment gets its own three groups. Groups belong to the whole organization, not to an OU. With one shared `agent-users`, test accounts pass the prod gate, and a dev revocation test also revokes in prod.
+  - In `dev`, confirm that Groups Reader can list the three dev groups and that `agent-users-dev` lists the two role groups as members. Google's [Groups API setup guide](https://docs.cloud.google.com/identity/docs/how-to/setup) uses the broader Group Administrator role.
   - Confirm a Chrome Enterprise Premium license, which device attributes in IAP access levels require ([IAP context-aware access][iap-caa]), or limit the production rules to attributes that need none.
   - Accept this record together with ADR 0007, which covers `dev` only. The QA and prod bindings still need the named owners that ADR 0003 requires, or a record that amends its **Ownership** clause.
 - On Accept, link this record to ADR 0003 as an amendment (`adr link 9 Amends 3 "Amended by"`), as ADR 0008 was linked. Do not use `create-adr.sh --proposes 3`, which marks all of ADR 0003 Superseded.
