@@ -17,6 +17,7 @@ Yu answered the access consult on 2026-11-30:
 - The organization's Workspace edition is not known yet. "Ideally, no matter what Google Workspace edition should work."
 - "Yes, give dev, QA and prod their own three groups (for example agent-users-dev), with the addresses set per environment."
 - "Return 503 with a retry hint when the groups snapshot is stale."
+- "Background checks retry a few times over about a minute, then treat the user as holding no roles and fail the run or block the approval with a clear reason."
 
 [ADR 0003](0003-pilot-decisions.md) allows a separate test tenant or an OU, and it bans binding human users in infrastructure until named owners exist. [ADR 0007](0007-dev-c-06-ownership.md), still Proposed, lifts that ban for C-06 in `dev`.
 
@@ -32,7 +33,7 @@ The approval role check (`rolesFor` in `apps/api/src/routes/approvals.ts`) has o
 
 **Roles.** aw-api reads roles from the Cloud Identity Groups API with [`groups.memberships.list`](https://docs.cloud.google.com/identity/docs/reference/rest/v1/groups.memberships/list) starting from its environment's three groups. It calls the API as its own service account, which holds the Workspace Groups Reader admin role. Nothing uses domain-wide delegation. A nested group is listed as a member, and aw-api expands it itself.
 
-**Cache.** aw-api keeps one snapshot of the three expanded groups and fails closed. A snapshot's age counts from the start of its refresh. aw-api refreshes well before 60 s, never caches a failed refresh, and never uses a snapshot older than 60 s. When no snapshot is younger than 60 s, a request that needs roles gets 503 with a `Retry-After` header, and aw-web passes both to the browser. A check with no caller waiting, such as an approval re-check or a scheduled run, treats the user as holding no roles.
+**Cache.** aw-api keeps one snapshot of the three expanded groups and fails closed. A snapshot's age counts from the start of its refresh. aw-api refreshes well before 60 s, never caches a failed refresh, and never uses a snapshot older than 60 s. When aw-api has no usable snapshot, a request that needs roles gets 503 with a `Retry-After` header set to the seconds until the next refresh, and aw-web passes both to the browser. A check with no caller waiting, such as an approval re-check or a scheduled run, retries a few times over about a minute. It then treats the user as holding no roles and fails the run or blocks the approval with the reason "stale groups snapshot".
 
 **Principals.** A `principals` table maps the IAP `sub` to the user's email. aw-api writes the row after it verifies an IAP assertion. Approval re-checks and scheduled runs look up the email in this table. A `sub` with no row has no roles.
 
@@ -60,7 +61,8 @@ The approval role check (`rolesFor` in `apps/api/src/routes/approvals.ts`) has o
   - set up the Internal IAP brand and OAuth consent screen in each of the dev, QA and prod projects.
 - Each project enables `cloudidentity.googleapis.com`. Google publishes no request quota for that API, so read it on the project's quota page in the Cloud console.
 - A new `DIRECTORY_PROVIDER` setting, read by `loadConfig` in `apps/api/src/config.ts`, chooses the role source. Prod-like environments use the Cloud Identity Groups API, and the fake directory stays for the local stack and CI.
-- In `apps/api/src/auth/directory.ts`, `maxSnapshotAgeMs` drops from 300 s to 60 s, and the `@company.example` addresses in `roleGroups` become per-environment settings. `rolesAt` stops turning a stale snapshot into an empty role list, and every request path that needs roles returns the **Cache** 503 instead. The aw-web handlers that call aw-api forward `Retry-After`, which they drop today.
+- In `apps/api/src/auth/directory.ts`, `maxSnapshotAgeMs` drops from 300 s to 60 s, and the `@company.example` addresses in `roleGroups` become per-environment settings. `rolesAt` stops turning a stale snapshot into an empty role list, and every request path that needs roles returns the **Cache** 503 instead. `apps/api/src/scheduling/runtime.ts` also calls `rolesAt` and follows the **Cache** retry. The aw-web handlers that call aw-api forward `Retry-After`, which they drop today.
+- The 60 s cutoff in `rolesAt` stays inclusive (`<=`), and the runbook adds an alert on Groups API refresh failures.
 - Only `dev` has an `iap_members` variable today, in `infra/terraform/environments/dev/variables.tf`. QA and prod add it with their Terraform environments.
 - The role lookup works on any Workspace edition. The `groups.memberships.list` reference names no edition requirement, and a service account can hold any admin role except Super Admin ([assign roles][assign-roles]).
 - Before Accept:
