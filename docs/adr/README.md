@@ -8,3 +8,4 @@
 - [6. Curated marketplace and connector gateway](0006-curated-marketplace-and-connector-gateway.md)
 - [7. Dev C-06 ownership](0007-dev-c-06-ownership.md)
 - [8. Vertex AI region and model](0008-vertex-ai-region-and-model.md)
+- [9. Workforce access via IAP and Cloud Identity Groups](0009-workforce-access-via-iap-and-cloud-identity-groups.md)
