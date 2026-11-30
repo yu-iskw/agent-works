@@ -16,6 +16,7 @@ Yu answered the access consult on 2026-11-30:
 - "Gate the app by a Google Group at IAP, and have aw-api read roles from the Cloud Identity Groups API with its own service account and a 60-second cache."
 - The organization's Workspace edition is not known yet. "Ideally, no matter what Google Workspace edition should work."
 - "Yes, give dev, QA and prod their own three groups (for example agent-users-dev), with the addresses set per environment."
+- "Return 503 with a retry hint when the groups snapshot is stale."
 
 [ADR 0003](0003-pilot-decisions.md) allows a separate test tenant or an OU, and it bans binding human users in infrastructure until named owners exist. [ADR 0007](0007-dev-c-06-ownership.md), still Proposed, lifts that ban for C-06 in `dev`.
 
@@ -27,11 +28,11 @@ The approval role check (`rolesFor` in `apps/api/src/routes/approvals.ts`) has o
 
 ## Decision
 
-**Gate.** IAP runs directly on Cloud Run in dev, QA and prod. Each environment has its own three groups, `agent-users-<env>`, `agent-reviewers-<env>` and `agent-admins-<env>`, and never uses another environment's groups. Its aw-api settings and Terraform tfvars set the addresses. IAP binds `agent-users-<env>` through the environment's `iap_members` variable. The two role groups nest inside `agent-users-<env>`, so their members also pass the gate.
+**Gate.** IAP runs directly on Cloud Run in dev, QA and prod. Each environment has its own three groups, `agent-users-<env>`, `agent-reviewers-<env>` and `agent-admins-<env>`, and never uses another environment's groups. Groups belong to the whole organization, not to an OU, so one shared set would let test accounts through the prod gate. Each environment's aw-api settings and Terraform tfvars set the addresses. IAP binds `agent-users-<env>` through the environment's `iap_members` variable. The two role groups nest inside `agent-users-<env>`, so their members also pass the gate.
 
 **Roles.** aw-api reads roles from the Cloud Identity Groups API with [`groups.memberships.list`](https://docs.cloud.google.com/identity/docs/reference/rest/v1/groups.memberships/list) starting from its environment's three groups. It calls the API as its own service account, which holds the Workspace Groups Reader admin role. Nothing uses domain-wide delegation. A nested group is listed as a member, and aw-api expands it itself.
 
-**Cache.** aw-api keeps one snapshot of the three expanded groups and fails closed. A snapshot's age counts from the start of its refresh. aw-api refreshes well before 60 s, never caches a failed refresh, and never uses a snapshot older than 60 s. When no snapshot is younger than 60 s, the request gets no roles or a 503.
+**Cache.** aw-api keeps one snapshot of the three expanded groups and fails closed. A snapshot's age counts from the start of its refresh. aw-api refreshes well before 60 s, never caches a failed refresh, and never uses a snapshot older than 60 s. When no snapshot is younger than 60 s, a request that needs roles gets 503 with a `Retry-After` header, and aw-web passes both to the browser. A check with no caller waiting, such as an approval re-check or a scheduled run, treats the user as holding no roles.
 
 **Principals.** A `principals` table maps the IAP `sub` to the user's email. aw-api writes the row after it verifies an IAP assertion. Approval re-checks and scheduled runs look up the email in this table. A `sub` with no row has no roles.
 
@@ -56,10 +57,10 @@ The approval role check (`rolesFor` in `apps/api/src/routes/approvals.ts`) has o
   - create the test OU;
   - create the nine groups, nested as **Gate** describes;
   - assign the Groups Reader admin role to each environment's aw-api service account;
-  - set up the Internal IAP brand and OAuth consent screen.
+  - set up the Internal IAP brand and OAuth consent screen in each of the dev, QA and prod projects.
 - Each project enables `cloudidentity.googleapis.com`. Google publishes no request quota for that API, so read it on the project's quota page in the Cloud console.
 - A new `DIRECTORY_PROVIDER` setting, read by `loadConfig` in `apps/api/src/config.ts`, chooses the role source. Prod-like environments use the Cloud Identity Groups API, and the fake directory stays for the local stack and CI.
-- In `apps/api/src/auth/directory.ts`, `maxSnapshotAgeMs` drops from 300 s to 60 s, and the `@company.example` addresses in `roleGroups` become per-environment settings.
+- In `apps/api/src/auth/directory.ts`, `maxSnapshotAgeMs` drops from 300 s to 60 s, and the `@company.example` addresses in `roleGroups` become per-environment settings. `rolesAt` stops turning a stale snapshot into an empty role list, and every request path that needs roles returns the **Cache** 503 instead. The aw-web handlers that call aw-api forward `Retry-After`, which they drop today.
 - Only `dev` has an `iap_members` variable today, in `infra/terraform/environments/dev/variables.tf`. QA and prod add it with their Terraform environments.
 - The role lookup works on any Workspace edition. The `groups.memberships.list` reference names no edition requirement, and a service account can hold any admin role except Super Admin ([assign roles][assign-roles]).
 - Before Accept:
