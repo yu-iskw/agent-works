@@ -1,0 +1,22 @@
+project-describe rc=1 gcloud projects describe <sandbox-project> --format=json 
+enabled-apis rc=1 gcloud services list --enabled --project=<sandbox-project> --format=json 
+project-iam-policy rc=1 gcloud projects get-iam-policy <sandbox-project> --format=json 
+service-accounts rc=1 gcloud iam service-accounts list --project=<sandbox-project> --format=json 
+run-services rc=1 gcloud run services list --project=<sandbox-project> --format=json 
+run-jobs rc=1 gcloud run jobs list --project=<sandbox-project> --format=json 
+iap-oauth-brands rc=1 gcloud iap oauth-brands list --project=<sandbox-project> --format=json 
+artifact-repos rc=1 gcloud artifacts repositories list --project=<sandbox-project> --format=json 
+sql-instances rc=1 gcloud sql instances list --project=<sandbox-project> --format=json 
+firestore-databases rc=1 gcloud firestore databases list --project=<sandbox-project> --format=json 
+secrets-list rc=1 gcloud secrets list --project=<sandbox-project> --format=json 
+wif-pools rc=1 gcloud iam workload-identity-pools list --location=global --project=<sandbox-project> --format=json 
+buckets rc=1 gcloud storage buckets list --project=<sandbox-project> --format=json 
+bq-datasets rc=1 bq ls --project_id=<sandbox-project> --format=json 
+workflows rc=1 gcloud workflows list --project=<sandbox-project> --format=json 
+scheduler-jobs rc=1 gcloud scheduler jobs list --location=asia-northeast1 --project=<sandbox-project> --format=json 
+tasks-queues rc=1 gcloud tasks queues list --location=asia-northeast1 --project=<sandbox-project> --format=json 
+kms-keyrings rc=1 gcloud kms keyrings list --location=asia-northeast1 --project=<sandbox-project> --format=json 
+networks rc=1 gcloud compute networks list --project=<sandbox-project> --format=json 
+subnets rc=1 gcloud compute networks subnets list --project=<sandbox-project> --format=json 
+vpc-access-connectors rc=1 gcloud compute networks vpc-access connectors list --region=asia-northeast1 --project=<sandbox-project> --format=json 
+tfstate-bucket-ls rc=1 gcloud storage ls -r gs://<sandbox-project>-tfstate/ --project=<sandbox-project> 

@@ -1,0 +1,7 @@
+ERROR: gcloud crashed (CommandLoadFailure): Problem loading gcloud.storage.ls: module 'ssl' has no attribute 'PROTOCOL_TLSv1'.
+
+If you would like to report this issue, please run the following command:
+  gcloud feedback
+
+To check gcloud for common problems, please run the following command:
+  gcloud info --run-diagnostics
