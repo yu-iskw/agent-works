@@ -25,6 +25,7 @@ allowBuilds:
 # Allow urgent patched versions blocked by the 7-day quarantine.
 minimumReleaseAgeExclude:
   - nanoid@3.3.18
+  - cross-spawn@7.1.2
   # SBOM / osv-scanner fixes (published within 7d quarantine window)
   - vitest
   - '@vitest/coverage-v8'
@@ -41,6 +42,8 @@ overrides:
   brace-expansion: 5.0.12
   # GHSA-2v37-7h3g-55p8 fixed in the 3.x line in 3.3.18+
   nanoid: 3.3.18
+  # GHSA-ghv9-86vm-4v8m fixed in 7.1.0, GHSA-w3gc-668g-rf8f in 7.1.1; 7.1.2 fixes a 7.1.0 batch-file regression
+  cross-spawn: 7.1.2
   # GHSA-73wf-gq98-2v4g / GHSA-c83g-rgw3-j3cx fixed in 4.28.7+
   browserslist: 4.28.9
   # GHSA-w5vr-8v7q-w6rv fixed in 2.11.0+
