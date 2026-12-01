@@ -1,7 +1,8 @@
 import { authorityForCall, chainUsable } from '@agent-works/domain/standing-grant-contract';
 
+import { groupsSnapshotStale, readInBackground } from '../../../auth/directory.js';
 import { capabilitiesFor } from '../../catalog.js';
-import { assertEntitled } from '../../gateway.js';
+import { GatewayDenied, assertEntitled } from '../../gateway.js';
 import { segmentCapabilities } from '../../installations.js';
 
 import { costView } from './cost.js';
@@ -42,22 +43,87 @@ export async function grantValid(
     (await grantBudget(options, run, grant, starting))
   );
 }
-async function memberAuthority(options: ExecutionOptions, run: RunRow): Promise<string | null> {
-  const { deps } = options;
+/**
+ * The owner's directory entitlement for `run`: a denial code, or null when entitled. With `retry`
+ * (no caller waiting) a directory outage is retried for about a minute, then reported as
+ * `groups_snapshot_stale`; without it a waiting owner gets the retryable code at once. Callers
+ * that hold a transaction compute this before opening it, so no sleep holds row locks.
+ */
+export async function entitlement(
+  options: ExecutionOptions,
+  run: RunRow,
+  retry = true,
+): Promise<string | null> {
+  const member = await boundMember(options, run);
+  if (typeof member === 'string') return member;
+  try {
+    const read = () => assertEntitled(options.deps, member);
+    if (!retry) await read();
+    else if (
+      (await readInBackground(
+        read,
+        (error) => error instanceof GatewayDenied && error.retryable,
+      )) === groupsSnapshotStale
+    )
+      return groupsSnapshotStale;
+  } catch (error) {
+    if (!(error instanceof GatewayDenied)) return 'authority_denied';
+    return error.retryable ? error.code : 'membership_revoked';
+  }
+  return options.deps.config.readOnlyMembers.has(member.email) ? 'read_only_member' : null;
+}
+/** Passed by a caller inside a transaction: recheck must not wait on the directory there. */
+const deferEntitlement = Symbol('deferEntitlement');
+
+/** What a caller knows about the owner's entitlement before `recheck` runs. */
+export type Entitled = string | null | typeof deferEntitlement;
+
+class EntitlementNeeded extends Error {
+  constructor(readonly run: RunRow) {
+    super('entitlement needed');
+    this.name = 'EntitlementNeeded';
+  }
+}
+
+/**
+ * Runs `attempt`, one transaction that calls `recheck`, with the directory read deferred. Only
+ * when that recheck needs the directory does its transaction roll back; the directory is then
+ * read outside any transaction, with the background retry, and `attempt` runs once more.
+ */
+export async function withEntitlement<T>(
+  options: ExecutionOptions,
+  attempt: (entitled: Entitled) => Promise<T>,
+): Promise<T> {
+  try {
+    return await attempt(deferEntitlement);
+  } catch (error) {
+    if (!(error instanceof EntitlementNeeded)) throw error;
+    return attempt(await entitlement(options, error.run));
+  }
+}
+async function boundMember(
+  options: ExecutionOptions,
+  run: RunRow,
+): Promise<{ sub: string; email: string } | string> {
   const binding = (
-    await deps.sql<
+    await options.deps.sql<
       { owner_email: string | null }[]
     >`select owner_email from tw_bots where teammate_id = ${run.teammate_id}`
   ).at(0);
   if (!binding?.owner_email) return 'identity_unbound';
-  const member = { sub: run.execution_sub, email: binding.owner_email };
-  if (!deps.config.members.has(member.email)) return 'membership_revoked';
-  if (deps.config.readOnlyMembers.has(member.email)) return 'read_only_member';
-  try {
-    await assertEntitled(deps, member);
-  } catch {
-    return 'authority_denied';
-  }
+  return { sub: run.execution_sub, email: binding.owner_email };
+}
+async function memberAuthority(
+  options: ExecutionOptions,
+  run: RunRow,
+  entitled: Entitled | undefined,
+): Promise<string | null> {
+  const { deps } = options;
+  if (entitled === deferEntitlement) throw new EntitlementNeeded(run);
+  const denied = entitled === undefined ? await entitlement(options, run) : entitled;
+  if (denied !== null) return denied;
+  const member = await boundMember(options, run);
+  if (typeof member === 'string') return member;
   const teammate =
     await deps.sql`select 1 from tw_teammates where id = ${run.teammate_id} and owner_sub = ${run.owner_sub} and not archived`;
   if (!teammate.length) return 'authority_denied';
@@ -83,13 +149,18 @@ async function resources(options: ExecutionOptions, run: RunRow): Promise<string
   }
   return null;
 }
-export async function recheck(options: ExecutionOptions, run: RunRow): Promise<string | null> {
+/** `entitled` comes from `entitlement` or `withEntitlement`; absent, recheck reads it itself. */
+export async function recheck(
+  options: ExecutionOptions,
+  run: RunRow,
+  entitled?: Entitled,
+): Promise<string | null> {
   if (run.cancel_requested_at || ['cancel_requested', 'cancelled'].includes(run.status))
     return 'cancel_requested';
   if (options.deps.now() >= run.deadline_at) return 'run_timeout';
   if (await admissionExpired(options, run)) return 'admission_expired';
   if (await staleCheckpoint(options, run)) return 'stale_approval';
-  const denial = (await memberAuthority(options, run)) ?? (await resources(options, run));
+  const denial = (await memberAuthority(options, run, entitled)) ?? (await resources(options, run));
   if (denial) return denial;
   if (run.approval_mode !== 'standing_grant') return null;
   const grant = run.grant_id ? await options.grants.get(run.grant_id) : undefined;

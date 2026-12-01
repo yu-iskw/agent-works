@@ -5,10 +5,11 @@ import { createDirectory, createDrive, listen } from '@agent-works/fakes';
 import * as policy from '@agent-works/policy';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createGroupResolver } from '../auth/directory.js';
+import { GroupsUnavailable, createHttpGroupReader, localRoleGroups } from '../auth/directory.js';
 import { createMemoryLedgerPort } from '../ports/memory/ledger-port.js';
 import { createHttpDrive } from '../retrieval/http-drive.js';
 import { ContextMismatch } from '../retrieval/search.js';
+import { withRoles } from '../testing/directory.js';
 import { startStack } from '../testing/stack.js';
 
 import type { AskDeps } from './ask.js';
@@ -49,7 +50,7 @@ describe('wired ask authorization', () => {
       Promise.resolve({ facts: allowedFacts }),
     );
     const groups = vi.fn(() =>
-      Promise.resolve({ groups: ['agent-users@company.example'], observedAt: at }),
+      Promise.resolve(withRoles({ groups: ['agent-users@company.example'], observedAt: at })),
     );
     const stack = await startStack({
       now,
@@ -133,7 +134,9 @@ describe('wired ask authorization', () => {
 
   it('denies a removed user on the next request and audits the real decision', async () => {
     let groups = ['agent-users@company.example'];
-    const ports = await open({ groups: () => Promise.resolve({ groups, observedAt: at }) });
+    const ports = await open({
+      groups: () => Promise.resolve(withRoles({ groups, observedAt: at })),
+    });
     expect((await post(ports.stack)).status).toBe(200);
     groups = [];
     expect((await post(ports.stack)).status).toBe(403);
@@ -155,7 +158,7 @@ describe('wired ask authorization', () => {
   it('authorizes with the fake directory and denies after revocation', async () => {
     const directory = await listen(createDirectory(), 0);
     closers.push(directory.close);
-    const groups = createGroupResolver({ baseUrl: directory.url });
+    const groups = createHttpGroupReader({ baseUrl: directory.url, roleGroups: localRoleGroups });
     const ports = await open({ groups: (caller) => groups(caller.sub) }, () => new Date());
     expect((await post(ports.stack)).status).toBe(200);
     const revoked = await fetch(`${directory.url}/revocations`, {
@@ -351,7 +354,7 @@ describe('wired ask authorization', () => {
     const requestId = randomUUID();
     expect((await post(ports.stack, 'question', requestId)).status).toBe(500);
     const original = await ledger.readOutbox(requestId);
-    ports.groups.mockResolvedValue({ groups: [], observedAt: at });
+    ports.groups.mockResolvedValue(withRoles({ groups: [], observedAt: at }));
     const response = await post(ports.stack, 'question', requestId);
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ error: 'denied' });
@@ -367,7 +370,7 @@ describe('wired ask authorization', () => {
   it('denies a caller without Employee even if policy inputs claim the role', async () => {
     const ports = await open({
       groups: () =>
-        Promise.resolve({ groups: ['agent-reviewers@company.example'], observedAt: at }),
+        Promise.resolve(withRoles({ groups: ['agent-reviewers@company.example'], observedAt: at })),
       policyInput: () => Promise.resolve({ facts: { ...allowedFacts, permitted_app_role: true } }),
     });
     const response = await post(ports.stack);
@@ -401,17 +404,35 @@ describe('wired ask authorization', () => {
     { policyInput: undefined },
     { groups: () => Promise.reject(new Error('directory unavailable')) },
     { policyInput: () => Promise.reject(new Error('authority unavailable')) },
-    {
-      groups: () =>
-        Promise.resolve({
-          groups: ['agent-users@company.example'],
-          observedAt: '1970-01-01T00:00:00.000Z',
-        }),
-    },
-  ])('fails closed with unavailable or stale authorization inputs %j', async (patch) => {
+  ])('fails closed with unavailable authorization inputs %j', async (patch) => {
     const ports = await open(patch);
     expect((await post(ports.stack)).status).toBe(403);
     expect(ports.stack.audit.rows()).toMatchObject([{ outcome: 'denied' }]);
+    expect(ports.search).not.toHaveBeenCalled();
+    expect(ports.submit).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a refresh that failed', () => Promise.reject(new GroupsUnavailable(6)), '6'],
+    [
+      'a snapshot older than 60 s',
+      () =>
+        Promise.resolve(
+          withRoles({
+            groups: ['agent-users@company.example'],
+            observedAt: '1970-01-01T00:00:00.000Z',
+          }),
+        ),
+      '1',
+    ],
+  ])('answers %s with 503 and Retry-After, never a denial', async (_name, groups, hint) => {
+    const ports = await open({ groups });
+    const response = await post(ports.stack);
+    expect(response.status).toBe(503);
+    expect(response.headers.get('retry-after')).toBe(hint);
+    expect(ports.stack.audit.rows()).not.toContainEqual(
+      expect.objectContaining({ outcome: 'denied' }),
+    );
     expect(ports.search).not.toHaveBeenCalled();
     expect(ports.submit).not.toHaveBeenCalled();
   });

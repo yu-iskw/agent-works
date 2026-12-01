@@ -2,7 +2,12 @@ import { randomUUID } from 'node:crypto';
 
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { createRoleResolver } from '../auth/directory.js';
+import {
+  GroupsUnavailable,
+  createHttpGroupReader,
+  localRoleGroups,
+  rolesAt,
+} from '../auth/directory.js';
 import { createMemorySuspensionLedger } from '../ports/memory/suspension-ledger.js';
 
 import { adminChangeRoutes } from './admin-change.js';
@@ -16,10 +21,12 @@ const adminGroup = 'agent-admins@company.example';
 afterEach(() => vi.unstubAllGlobals());
 function world() {
   const ledger = createMemorySuspensionLedger();
-  const rolesFor = createRoleResolver({
+  const groups = createHttpGroupReader({
     baseUrl: 'http://trusted-directory.local',
+    roleGroups: localRoleGroups,
     now: () => at.getTime(),
   });
+  const rolesFor = async (sub: string) => rolesAt(await groups(sub), at.getTime());
   const deps = {
     ledger,
     rolesFor,
@@ -76,26 +83,6 @@ test('fresh trusted directory membership, not a role header, authorizes one audi
 
 test.each([
   {
-    name: 'stale group snapshot',
-    body: {
-      sub: 'alice',
-      groups: [adminGroup],
-      observedAt: new Date(at.getTime() - 300_001).toISOString(),
-    },
-  },
-  {
-    name: 'snapshot too far in the future',
-    body: {
-      sub: 'alice',
-      groups: [adminGroup],
-      observedAt: new Date(at.getTime() + 30_001).toISOString(),
-    },
-  },
-  {
-    name: 'another directory subject',
-    body: { sub: 'bob', groups: [adminGroup], observedAt: at.toISOString() },
-  },
-  {
     name: 'client role without a trusted group',
     body: { sub: 'alice', groups: ['Admin'], observedAt: at.toISOString() },
   },
@@ -106,14 +93,6 @@ test.each([
       groups: ['agent-reviewers@company.example'],
       observedAt: at.toISOString(),
     },
-  },
-  {
-    name: 'unrecognized role field',
-    body: { sub: 'alice', groups: [], observedAt: at.toISOString(), role: 'Admin' },
-  },
-  {
-    name: 'unrecognized groups shape',
-    body: { sub: 'alice', groups: adminGroup, observedAt: at.toISOString() },
   },
 ])('$name cannot authorize a forged-role request', async ({ body }) => {
   vi.stubGlobal('fetch', () => Promise.resolve(Response.json(body)));
@@ -137,21 +116,67 @@ test('directory role removal takes effect on the next request', async () => {
   expect(await app.ledger.history()).toHaveLength(1);
 });
 
-test.each([404, 429, 503])(
-  'directory HTTP %s fails closed even with a forged role header',
-  async (status) => {
-    vi.stubGlobal('fetch', () => Promise.resolve(new Response(null, { status })));
-    const app = world();
-    expect((await app.route('POST /v1/admin/suspensions')(request())).status).toBe(403);
-    expect(await app.ledger.history()).toHaveLength(0);
+test.each([
+  {
+    name: 'stale group snapshot',
+    body: {
+      sub: 'alice',
+      groups: [adminGroup],
+      observedAt: new Date(at.getTime() - 60_001).toISOString(),
+    },
   },
-);
+  {
+    name: 'snapshot too far in the future',
+    body: {
+      sub: 'alice',
+      groups: [adminGroup],
+      observedAt: new Date(at.getTime() + 30_001).toISOString(),
+    },
+  },
+  {
+    name: 'another directory subject',
+    body: { sub: 'bob', groups: [adminGroup], observedAt: at.toISOString() },
+  },
+  {
+    name: 'unrecognized role field',
+    body: { sub: 'alice', groups: [], observedAt: at.toISOString(), role: 'Admin' },
+  },
+  {
+    name: 'unrecognized groups shape',
+    body: { sub: 'alice', groups: adminGroup, observedAt: at.toISOString() },
+  },
+])('$name is a retryable groups outage, never an authorization', async ({ body }) => {
+  vi.stubGlobal('fetch', () => Promise.resolve(Response.json(body)));
+  const app = world();
+  await expect(app.route('POST /v1/admin/suspensions')(request())).rejects.toBeInstanceOf(
+    GroupsUnavailable,
+  );
+  expect(await app.ledger.history()).toEqual([]);
+});
+
+test('an unknown directory subject holds no roles', async () => {
+  vi.stubGlobal('fetch', () => Promise.resolve(new Response(null, { status: 404 })));
+  const app = world();
+  expect((await app.route('POST /v1/admin/suspensions')(request())).status).toBe(403);
+  expect(await app.ledger.history()).toHaveLength(0);
+});
+
+test.each([429, 503])('directory HTTP %s is a retryable groups outage', async (status) => {
+  vi.stubGlobal('fetch', () => Promise.resolve(new Response(null, { status })));
+  const app = world();
+  await expect(app.route('POST /v1/admin/suspensions')(request())).rejects.toBeInstanceOf(
+    GroupsUnavailable,
+  );
+  expect(await app.ledger.history()).toHaveLength(0);
+});
 
 test('unreachable directory fails closed and does not expose the provider error', async () => {
   vi.stubGlobal('fetch', () => Promise.reject(new Error('directory credential canary')));
   const app = world();
-  const reply = await app.route('POST /v1/admin/suspensions')(request());
-  expect(reply).toEqual({ status: 403, body: { error: 'forbidden' } });
-  expect(JSON.stringify(reply)).not.toContain('credential canary');
+  const error: unknown = await app
+    .route('POST /v1/admin/suspensions')(request())
+    .catch((reason: unknown) => reason);
+  expect(error).toBeInstanceOf(GroupsUnavailable);
+  expect((error as Error).message).not.toContain('credential canary');
   expect(await app.ledger.history()).toEqual([]);
 });

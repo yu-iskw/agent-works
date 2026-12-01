@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createApp } from './app.js';
 import { createPostgresAuditLog } from './audit/write.js';
-import { createGroupResolver } from './auth/directory.js';
+import { createHttpGroupReader } from './auth/directory.js';
 import { createPostgresDispatchPort } from './ledger/postgres-dispatch.js';
 import { createPostgresLedgerPort } from './ledger/postgres-ledger.js';
 import { createHttpDrive } from './retrieval/http-drive.js';
@@ -34,7 +34,15 @@ vi.mock('./config.js', async (importOriginal) => ({
     port: 8080,
     databaseUrl: 'postgres://test',
     driveUrl: 'https://drive.test',
-    directoryUrl: 'https://directory.test',
+    directory: {
+      provider: 'http',
+      url: 'https://directory.test',
+      roleGroups: {
+        Employee: 'agent-users@company.example',
+        Reviewer: 'agent-reviewers@company.example',
+        Admin: 'agent-admins@company.example',
+      },
+    },
     llmUrl: 'https://llm.test',
     oauthRedirectUri: 'https://app.example/oauth/callback',
     iap: {},
@@ -54,11 +62,12 @@ vi.mock('./auth/iap.js', async (importOriginal) => ({
 }));
 vi.mock('./auth/directory.js', async (importOriginal) => ({
   ...(await importOriginal<typeof directoryModule>()),
-  createGroupResolver: vi.fn(() =>
+  createHttpGroupReader: vi.fn(() =>
     vi.fn(() =>
       Promise.resolve({
         sub: 'alice',
         groups: ['agent-users@company.example'],
+        roles: ['Employee'],
         observedAt: new Date().toISOString(),
       }),
     ),
@@ -135,7 +144,9 @@ describe('server composition', () => {
     expect(deps.oauthConnections?.read).toBe(
       vi.mocked(createPostgresOAuthConnectionsReader).mock.results[0].value,
     );
-    expect(createGroupResolver).toHaveBeenCalledWith({ baseUrl: 'https://directory.test' });
+    expect(createHttpGroupReader).toHaveBeenCalledWith(
+      expect.objectContaining({ baseUrl: 'https://directory.test' }),
+    );
     expect(createHttpDrive).toHaveBeenCalledWith(
       expect.objectContaining({
         baseUrl: 'https://drive.test',
@@ -170,12 +181,13 @@ describe('server composition', () => {
     expect(run).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledWith(caller);
     expect(retrieve).not.toHaveBeenCalled();
-    const groups = vi.mocked(createGroupResolver).mock.results[0].value as ReturnType<
-      typeof createGroupResolver
+    const groups = vi.mocked(createHttpGroupReader).mock.results[0].value as ReturnType<
+      typeof createHttpGroupReader
     >;
     vi.mocked(groups).mockResolvedValue({
       sub: 'alice',
       groups: [],
+      roles: [],
       observedAt: new Date().toISOString(),
     });
     expect(await route(request())).toEqual({ status: 403, body: { error: 'denied' } });

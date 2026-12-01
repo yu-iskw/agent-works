@@ -62,4 +62,8 @@ Opt-in like the table above: each is applied only when `AW_BOT_WORKFLOWS=on` in 
 | 0033   | `bot_execution`  | `teamwork/bots/migration.ts` (with 0031)          | 7017 | Durable execution results, deadlines, owner binding and step cost |
 | 0034   | `bot_triggers`   | `teamwork/bots/migration.ts` (with 0031 and 0033) | 7017 | Bot schedule cursors                                              |
 
-The next free number is `0035`.
+## Principals (0035)
+
+`openDatabase` applies `0035_principals.sql` under lock 7001 with `0001` and `0002`. `principals` maps each IAP `sub` to its email ([ADR 0009](../../../docs/adr/0009-workforce-access-via-iap-and-cloud-identity-groups.md)).
+
+The next free number is `0036`.

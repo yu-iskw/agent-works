@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 
 import { capabilityPinSchema, outboxEventSchema, ticketCreateManifest } from '@agent-works/domain';
 
+import { GroupsUnavailable } from '../auth/directory.js';
 import { Unavailable } from '../auth/iap.js';
 import { RetrievalError } from '../retrieval/drive-port.js';
 
@@ -148,9 +149,7 @@ export async function authorizeResource(
     await scope.resolveTeams?.();
     await scope.enforce.check(scope.context, 'admission');
   } catch (error) {
-    throw new Unavailable(error instanceof InvocationStopped ? error.code : unavailableMessage, {
-      cause: error,
-    });
+    throw admissionFailure(error);
   }
 }
 export function controlledVerify(
@@ -175,15 +174,20 @@ export function controlledVerify(
           await scope.resolveTeams();
           await enforcer.check(scope.context, 'admission');
         } catch (error) {
-          throw new Unavailable(
-            error instanceof InvocationStopped ? error.code : unavailableMessage,
-            { cause: error },
-          );
+          throw admissionFailure(error);
         }
       }
     }
     return caller;
   };
+}
+
+/** A stale groups snapshot keeps its retry hint; any other admission failure is unavailable. */
+function admissionFailure(error: unknown): Error {
+  if (error instanceof GroupsUnavailable) return error;
+  return new Unavailable(error instanceof InvocationStopped ? error.code : unavailableMessage, {
+    cause: error,
+  });
 }
 export function controlledListener(
   listener: RequestListener,

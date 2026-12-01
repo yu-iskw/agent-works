@@ -1,6 +1,7 @@
 import { IAP_ASSERTION_HEADER } from '@agent-works/domain';
 import { ZodError } from 'zod';
 
+import { GroupsUnavailable } from '../auth/directory.js';
 import { Unauthenticated } from '../auth/iap.js';
 import { headerValue } from '../http.js';
 import { GovernanceConflict } from '../ports/governance.js';
@@ -28,6 +29,7 @@ export function requireGovernanceRole(
         return { status: 403, body: { error: 'forbidden' } };
       return await operation(caller.sub, request);
     } catch (error) {
+      if (error instanceof GroupsUnavailable) throw error;
       if (error instanceof Unauthenticated)
         return { status: 401, body: { error: 'unauthenticated' } };
       if (error instanceof ZodError || error instanceof SyntaxError)

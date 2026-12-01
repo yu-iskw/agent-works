@@ -2,7 +2,7 @@ import { BOT_RUN_TERMINAL, BOT_STEP_OPEN } from '@agent-works/domain';
 
 import { audit, Conflict } from '../../context.js';
 
-import { recheck } from './recheck.js';
+import { entitlement, recheck } from './recheck.js';
 import { definitionCeiling } from './start.js';
 import {
   admissionRequest,
@@ -23,6 +23,9 @@ import { bindOwner } from './views.js';
 import type { createBotExecution } from './engine.js';
 import type { ExecutionOptions, RunRow, StepRow } from './types.js';
 import type { Member, Tx } from '../../context.js';
+
+/** The directory could not answer while the owner waited: refuse the command, decide nothing. */
+const retryableDenial = 'resolution_unavailable';
 
 export function createRunCommands(
   options: ExecutionOptions,
@@ -46,7 +49,8 @@ export function createRunCommands(
     taskId: string,
     action: (tx: Tx, run: RunRow, denial: string | null) => Promise<void>,
   ) {
-    const denial = await recheck(options, await owned(member, taskId));
+    const run = await owned(member, taskId);
+    const denial = await recheck(options, run, await entitlement(options, run, false));
     let settled: RunRow | undefined;
     await deps.sql.begin(async (tx) => {
       const run = await loadRun(tx, taskId, true);
@@ -65,6 +69,22 @@ export function createRunCommands(
       await moveStep(deps, tx, step, status, code);
     }
     await moveRun(deps, tx, run, 'failed', code);
+  }
+  /** Applies the owner's entitlement to a decision; true when the denial already settled the run. */
+  async function decidedByDenial(
+    tx: Tx,
+    run: RunRow,
+    denial: string | null,
+    decision: 'approve' | 'decline',
+  ): Promise<boolean> {
+    // A decline only removes authority, so a directory outage never blocks it.
+    if (denial === retryableDenial) {
+      if (decision === 'approve') throw new Conflict(denial, 503);
+      return false;
+    }
+    if (denial === null) return false;
+    await denyApproval(tx, run, denial);
+    return true;
   }
   async function resumeApproval(tx: Tx, run: RunRow, stepId: string | null) {
     const checkpoint = (await stepsFor(tx, run.task_id)).find((s) => s.step_id === stepId);
@@ -97,10 +117,7 @@ export function createRunCommands(
           : runDigest(run);
         if (input.actionDigest !== approval.payload_sha256 || digest !== approval.payload_sha256)
           throw new Conflict('stale_approval');
-        if (denial) {
-          await denyApproval(tx, run, denial);
-          return;
-        }
+        if (await decidedByDenial(tx, run, denial, input.decision)) return;
         await tx`update wb_approvals set state = ${input.decision === 'approve' ? 'approved' : 'rejected'}, decided_by = ${member.sub}, decided_at = ${deps.now()} where id = ${approvalId} and state = 'pending'`;
         await tx`update tw_inbox set state = 'resolved', resolved_at = ${deps.now()} where task_id = ${taskId} and ref = ${approvalId}`;
         if (input.decision === 'decline') await denyApproval(tx, run, 'declined');
@@ -138,8 +155,8 @@ export function createRunCommands(
         return step;
       };
       const before = retryable(initial, await stepsFor(deps.sql, taskId));
-      const denial = await recheck(options, initial);
-      if (denial) throw new Conflict(denial, 403);
+      const denial = await recheck(options, initial, await entitlement(options, initial, false));
+      if (denial) throw new Conflict(denial, denial === retryableDenial ? 503 : 403);
       // Admission uses its own connections, so it runs before the transaction (CR-01); if the
       // transaction then fails, the reservation goes back to the run's terminal state (CR-07).
       await deps.sql`update admission_reservations set state='expired' where execution_id=${taskId} and state='failed'`;

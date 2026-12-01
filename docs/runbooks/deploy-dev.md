@@ -85,6 +85,26 @@ next to the rest of the `aw-api` env (`DATABASE_URL`, `IAP_*` and so on):
 | `VERTEX_MODEL_ID`       | `gemini-4-hydrogen` |
 | `LLM_MODE`              | `vertex`            |
 
+[ADR 0009](../adr/0009-workforce-access-via-iap-and-cloud-identity-groups.md)
+reads roles from the dev Workspace groups. Set these keys in `service_env.api` too:
+
+| Key                         | Value                          |
+| --------------------------- | ------------------------------ |
+| `DIRECTORY_PROVIDER`        | `cloud_identity`               |
+| `DIRECTORY_USERS_GROUP`     | `agent-users-dev@<DOMAIN>`     |
+| `DIRECTORY_REVIEWERS_GROUP` | `agent-reviewers-dev@<DOMAIN>` |
+| `DIRECTORY_ADMINS_GROUP`    | `agent-admins-dev@<DOMAIN>`    |
+
+Set `API_AUDIENCE` in `service_env.web` to the `https` URL of `aw-api`. aw-web
+mints its own service-account ID token for that audience. If the groups
+refresh fails, follow [Groups outage](groups-outage.md).
+
+With `cloud_identity`, aw-api reads roles by email from the `principals` table,
+and a user with no row there has no roles. The table starts empty, and aw-api
+writes a row each time a user signs in through IAP. Before you switch, ask every
+schedule sponsor and approver to sign in once. A sponsor with no row has
+schedules that stop as `SPONSOR_DEPROVISIONED` at the next tick.
+
 **Deploy Dev** refuses an `aw-api` without `AW_MODE = "production"`.
 `LLM_MODE = "stub"` selects the offline model, and no startup check or deploy
 guard rejects it, so keep it out of `dev`.

@@ -1,31 +1,20 @@
 import { readDispatchEnvelope } from '@agent-works/domain';
-import { GoogleAuth } from 'google-auth-library';
 
+import { googleAccessToken } from '../auth/google-access-token.js';
 import { QueuePublishError } from '../outbox/publisher.js';
 import { EnqueueFailed } from '../queue/cloud-tasks-adapter.js';
 
+import type { AccessToken } from '../auth/google-access-token.js';
 import type { QueueMessage, QueuePublisher } from '../outbox/publisher.js';
 import type { CloudTasksQueue, QueueHttpClient } from '../queue/cloud-tasks-adapter.js';
 
 const cloudPlatformScope = 'https://www.googleapis.com/auth/cloud-platform';
 
-/** Returns a bearer token for the enqueuing identity. Injected so tests never reach the network. */
-type AccessToken = () => Promise<string>;
-
-function googleAccessToken(): AccessToken {
-  const auth = new GoogleAuth({ scopes: [cloudPlatformScope] });
-  return async () => {
-    const token = await auth.getAccessToken();
-    if (typeof token !== 'string' || token === '') throw new Error('no access token');
-    return token;
-  };
-}
-
 /** The Cloud Tasks `tasks.create` transport. A transport error is thrown; an HTTP status is returned. */
 export function createGoogleQueueHttpClient(
   options: { readonly accessToken?: AccessToken; readonly fetch?: typeof fetch } = {},
 ): QueueHttpClient {
-  const token = options.accessToken ?? googleAccessToken();
+  const token = options.accessToken ?? googleAccessToken(cloudPlatformScope);
   const send = options.fetch ?? fetch;
   return {
     async post(request) {

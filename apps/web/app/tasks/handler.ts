@@ -1,6 +1,8 @@
 import { IAP_ASSERTION_HEADER, taskSchema } from '@agent-works/domain';
 import { z } from 'zod';
 
+import { retryAfter } from '../retry-after.js';
+
 import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http';
 
 /** Structural sink so the web app records owner reads without depending on the API package. */
@@ -81,7 +83,7 @@ async function handle(
     return;
   }
   if (!upstream.ok) {
-    send(response, 503, 'unavailable');
+    send(response, 503, 'unavailable', textType, retryAfter(upstream));
     return;
   }
   const body = readBody(kind, id, await upstream.json());
@@ -122,8 +124,15 @@ function readBody(kind: string, id: string, payload: unknown): string | undefine
   return artifact.success ? JSON.stringify(artifact.data) : undefined;
 }
 
-function send(response: ServerResponse, status: number, body: string, type = textType): void {
+function send(
+  response: ServerResponse,
+  status: number,
+  body: string,
+  type = textType,
+  headers: Readonly<Record<string, string>> = {},
+): void {
   response.writeHead(status, {
+    ...headers,
     'content-type': type,
     'cache-control': 'no-store',
     'x-content-type-options': 'nosniff',

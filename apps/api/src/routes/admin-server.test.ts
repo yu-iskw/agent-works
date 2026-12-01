@@ -6,6 +6,7 @@ import { expect, test, vi } from 'vitest';
 import { createScriptedRunner } from '../agent/scripted-runner.js';
 import { createApp } from '../app.js';
 import { createMemoryAuditLog } from '../audit/write.js';
+import { GroupsUnavailable } from '../auth/directory.js';
 import { createListener } from '../http.js';
 import { createMemorySuspensionLedger } from '../ports/memory/suspension-ledger.js';
 import { publishBundledCapabilities } from '../suspension/bootstrap.js';
@@ -151,4 +152,18 @@ test('production-style app wiring stops admissions, retains admin recovery and r
   expect(
     (await control.history()).filter((event) => event.eventType === 'admin.resume'),
   ).toHaveLength(1);
+});
+
+test('a stale groups snapshot answers 503 with Retry-After through the real listener', async () => {
+  const deps = {
+    ledger: createMemorySuspensionLedger(),
+    now: () => testAt,
+    verify: () => Promise.resolve({ sub: 'alice', assertion: 'verified' } as Caller),
+    rolesFor: () => Promise.reject(new GroupsUnavailable(6)),
+  };
+  const fetch = listenerFetch(createListener(adminReadRoutes(deps)));
+  const response = await fetch('http://127.0.0.1:8084/v1/admin/history');
+  expect(response.status).toBe(503);
+  expect(response.headers.get('retry-after')).toBe('6');
+  expect(await response.json()).toEqual({ error: 'unavailable' });
 });

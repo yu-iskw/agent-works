@@ -14,6 +14,7 @@ import { createAdminHandler } from './admin/handler.js';
 import CitationList from './citations/citation-list.js';
 import { h, Fragment, renderDocument } from './html.js';
 import Page from './page.js';
+import { retryAfter } from './retry-after.js';
 import { createSchedulesHandler } from './schedules/handler.js';
 import { createOwnerReadHandler, isOwnerReadPath } from './tasks/handler.js';
 
@@ -125,14 +126,14 @@ async function postAsk(
     });
     return;
   }
-  const view = await ask(
+  const { view, retry } = await ask(
     apiUrl,
     load,
     newRequestId,
     parsed.data,
     headerValue(request, IAP_ASSERTION_HEADER),
   );
-  sendPage(response, 200, view);
+  sendPage(response, 'retry-after' in retry ? 503 : 200, view, retry);
 }
 
 async function ask(
@@ -141,7 +142,7 @@ async function ask(
   newRequestId: () => string,
   body: { requestId: string; question: string },
   assertion: string | undefined,
-): Promise<PageView> {
+): Promise<{ readonly view: PageView; readonly retry: Readonly<Record<string, string>> }> {
   const requestId = newRequestId();
   const traceparent = webTraceparent(body.requestId);
   let response: Response;
@@ -157,20 +158,29 @@ async function ask(
     });
   } catch {
     return {
-      kind: 'failed',
-      requestId,
-      question: body.question,
-      message: 'The service is unavailable.',
+      view: {
+        kind: 'failed',
+        requestId,
+        question: body.question,
+        message: 'The service is unavailable.',
+      },
+      retry: {},
     };
   }
   const payload = await readPayload(response);
   const answered = askResponseSchema.safeParse(payload);
   if (answered.success) {
-    return { kind: 'answered', requestId, question: body.question, response: answered.data };
+    return {
+      view: { kind: 'answered', requestId, question: body.question, response: answered.data },
+      retry: {},
+    };
   }
   const error = askErrorSchema.safeParse(payload);
   const message = error.success ? messageFor(error.data.error) : 'The ask failed.';
-  return { kind: 'failed', requestId, question: body.question, message };
+  return {
+    view: { kind: 'failed', requestId, question: body.question, message },
+    retry: retryAfter(response),
+  };
 }
 
 async function readPayload(response: Response): Promise<unknown> {
@@ -214,7 +224,12 @@ function readForm(body: Buffer): { question?: string; requestId?: string } {
   };
 }
 
-function sendPage(response: ServerResponse, status: number, view: PageView): void {
+function sendPage(
+  response: ServerResponse,
+  status: number,
+  view: PageView,
+  headers: Readonly<Record<string, string>> = {},
+): void {
   sendHtml(
     response,
     status,
@@ -223,15 +238,27 @@ function sendPage(response: ServerResponse, status: number, view: PageView): voi
       h('nav', { 'aria-label': 'Main' }, h('a', { href: '/schedules' }, 'Schedules')),
       Page({ view }),
     ),
+    headers,
   );
 }
 
-function sendHtml(response: ServerResponse, status: number, root: Html): void {
-  send(response, status, renderDocument(root), textHtml);
+function sendHtml(
+  response: ServerResponse,
+  status: number,
+  root: Html,
+  headers: Readonly<Record<string, string>> = {},
+): void {
+  send(response, status, renderDocument(root), textHtml, headers);
 }
 
-function send(response: ServerResponse, status: number, body: string, type: string): void {
-  response.writeHead(status, { 'content-type': type });
+function send(
+  response: ServerResponse,
+  status: number,
+  body: string,
+  type: string,
+  headers: Readonly<Record<string, string>> = {},
+): void {
+  response.writeHead(status, { ...headers, 'content-type': type });
   response.end(body);
 }
 

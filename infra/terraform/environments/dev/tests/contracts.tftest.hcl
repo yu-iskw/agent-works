@@ -8,6 +8,10 @@ variables {
 run "offline_foundations" {
   command = plan
   assert {
+    condition     = length(module.directory_alert) == 0
+    error_message = "No groups alert without an aw-api service."
+  }
+  assert {
     condition     = length(data.terraform_remote_state.identity) == 0
     error_message = "Offline fallback must avoid GCS entirely."
   }
@@ -16,7 +20,7 @@ run "offline_foundations" {
     error_message = "All optional modules are off."
   }
   assert {
-    condition     = output.enabled_apis == toset(["billingbudgets.googleapis.com", "cloudresourcemanager.googleapis.com", "iam.googleapis.com", "orgpolicy.googleapis.com", "serviceusage.googleapis.com", "iamcredentials.googleapis.com", "sts.googleapis.com", "storage.googleapis.com", "run.googleapis.com", "artifactregistry.googleapis.com", "secretmanager.googleapis.com", "iap.googleapis.com", "logging.googleapis.com", "monitoring.googleapis.com", "cloudtrace.googleapis.com", "aiplatform.googleapis.com", "drive.googleapis.com", "docs.googleapis.com", "gmail.googleapis.com", "calendar-json.googleapis.com"])
+    condition     = output.enabled_apis == toset(["billingbudgets.googleapis.com", "cloudresourcemanager.googleapis.com", "iam.googleapis.com", "orgpolicy.googleapis.com", "serviceusage.googleapis.com", "iamcredentials.googleapis.com", "sts.googleapis.com", "storage.googleapis.com", "run.googleapis.com", "artifactregistry.googleapis.com", "secretmanager.googleapis.com", "iap.googleapis.com", "logging.googleapis.com", "monitoring.googleapis.com", "cloudtrace.googleapis.com", "aiplatform.googleapis.com", "drive.googleapis.com", "docs.googleapis.com", "gmail.googleapis.com", "calendar-json.googleapis.com", "cloudidentity.googleapis.com"])
     error_message = "Default APIs must equal the exact D-list."
   }
   assert {
@@ -132,6 +136,10 @@ run "runtime_bindings" {
   assert {
     condition     = module.web[0].name == "aw-web" && module.api[0].name == "aw-api"
     error_message = "Names must follow D2."
+  }
+  assert {
+    condition     = length(module.directory_alert) == 1 && strcontains(module.directory_alert[0].metric_filter, "jsonPayload.event=\"groups_refresh_failed\"")
+    error_message = "A deployed aw-api gets the alerts-only groups refresh alert (ADR 0009)."
   }
 }
 run "workflow_opt_in" {

@@ -163,6 +163,8 @@ export async function createTeamworkRuntime(input: {
   readonly env: Env;
   readonly verify: VerifyAssertion;
   readonly fetch?: typeof fetch;
+  /** Live membership from Workspace groups; absent keeps the static member allowlist. */
+  readonly directory?: Deps['directory'];
   /** Out-of-process connector runtime; only a fake exists, so the default refuses every call. */
   readonly runtimeManager?: RuntimeManager;
 }): Promise<TeamworkRuntime> {
@@ -190,6 +192,7 @@ export async function createTeamworkRuntime(input: {
         })
       : createLiveSources(config.sources, input.fetch ?? fetch);
   const deps: Deps = {
+    ...(input.directory === undefined ? {} : { directory: input.directory }),
     sql,
     config,
     gate,

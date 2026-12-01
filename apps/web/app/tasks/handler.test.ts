@@ -231,3 +231,28 @@ test('forged identity headers and ids are never forwarded or trusted', async () 
     await close(server);
   }
 });
+
+test('a stale groups 503 passes Retry-After to the browser; other failures add none', async () => {
+  let hint: string | undefined = '6';
+  const load: typeof fetch = () =>
+    Promise.resolve(
+      Response.json(
+        { error: 'unavailable' },
+        { status: 503, headers: hint === undefined ? {} : { 'retry-after': hint } },
+      ),
+    );
+  const { server, url } = await open(load);
+  try {
+    const read = () =>
+      fetch(`${url}/tasks/task-1`, { headers: { [IAP_ASSERTION_HEADER]: 'signed-user-a' } });
+    const stale = await read();
+    expect(stale.status).toBe(503);
+    expect(stale.headers.get('retry-after')).toBe('6');
+    hint = 'soon';
+    expect((await read()).headers.get('retry-after')).toBeNull();
+    hint = undefined;
+    expect((await read()).headers.get('retry-after')).toBeNull();
+  } finally {
+    await close(server);
+  }
+});

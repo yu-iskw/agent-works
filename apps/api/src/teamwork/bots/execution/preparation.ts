@@ -2,11 +2,12 @@ import { BOT_RUN_TERMINAL, BOT_STEP_TERMINAL } from '@agent-works/domain';
 import * as z from 'zod';
 
 import { reservePaid } from './cost.js';
-import { recheck } from './recheck.js';
+import { recheck, withEntitlement } from './recheck.js';
 import { createApproval, inputFor, loadRun, moveRun, moveStep, stepsFor } from './store.js';
 
 import type { createBotGraph } from './graph.js';
 import type { createBotLease } from './lease.js';
+import type { Entitled } from './recheck.js';
 import type { BotJob, ExecutionOptions, RunRow, StepRow } from './types.js';
 import type { Tx } from '../../context.js';
 import type { BotStep } from '@agent-works/domain';
@@ -65,6 +66,7 @@ export function createBotPreparation(
     job: BotJob,
     run: RunRow,
     step: StepRow,
+    entitled: Entitled,
   ): Promise<PreparedStep | undefined> {
     if (BOT_STEP_TERMINAL.has(step.status) || BOT_RUN_TERMINAL.has(run.status)) return;
     if (['pending', 'waiting_approval'].includes(step.status)) return;
@@ -74,7 +76,7 @@ export function createBotPreparation(
     const fresh = step.status === 'ready';
     await tx`update tw_bot_steps set owner_token=${job.lease_token} where task_id=${run.task_id} and step_id=${step.step_id}`;
     step.owner_token = job.lease_token;
-    const denial = await recheck(options, run);
+    const denial = await recheck(options, run, entitled);
     if (denial && !externalEffect(step) && run.status !== 'cancel_requested') {
       await refuse(tx, run, step, denial);
       return;
@@ -86,10 +88,14 @@ export function createBotPreparation(
     return { run, step, definition, fresh };
   }
   return async (job: BotJob) => {
-    let prepared: PreparedStep | undefined;
-    await deps.sql.begin(async (tx) => {
-      const state = await lease.owned(tx, job);
-      if (state) prepared = await prepareOwned(tx, job, state.run, state.step);
+    // A directory outage is waited out between transactions, never while one holds row locks.
+    const prepared = await withEntitlement(options, async (entitled) => {
+      let owned: PreparedStep | undefined;
+      await deps.sql.begin(async (tx) => {
+        const state = await lease.owned(tx, job);
+        if (state) owned = await prepareOwned(tx, job, state.run, state.step, entitled);
+      });
+      return owned;
     });
     if (!prepared && job.task_id) {
       const run = await loadRun(deps.sql, job.task_id);

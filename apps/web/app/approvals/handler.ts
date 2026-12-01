@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { IAP_ASSERTION_HEADER, approvalApiSchema, approvalSchema } from '@agent-works/domain';
 
 import { renderDocument } from '../html.js';
+import { UpstreamUnavailable, retryAfter } from '../retry-after.js';
 
 import Page from './page.js';
 import { createApprovalReader } from './reader.js';
@@ -39,8 +40,15 @@ export function createApprovalsHandler(options: ApprovalsOptions): RequestListen
     readApproval: options.readApproval ?? createApprovalReader(options),
   };
   return (request, response) => {
-    void handle(resolved, request, response).catch(() => {
-      if (!response.headersSent) send(response, 503, 'The approval service is unavailable.');
+    void handle(resolved, request, response).catch((error: unknown) => {
+      if (!response.headersSent)
+        send(
+          response,
+          503,
+          'The approval service is unavailable.',
+          undefined,
+          error instanceof UpstreamUnavailable ? error.headers : {},
+        );
     });
   };
 }
@@ -169,13 +177,18 @@ function decisionReply(
     return;
   }
   const stale = result.status === 409 && isStale(payload);
-  sendPage(response, result.ok ? 502 : result.status, {
-    ...view,
-    blocked: true,
-    message: stale
-      ? 'The payload has changed. Reload and review the current action before deciding.'
-      : 'The decision could not be saved. Reload the approval and try again.',
-  });
+  sendPage(
+    response,
+    result.ok ? 502 : result.status,
+    {
+      ...view,
+      blocked: true,
+      message: stale
+        ? 'The payload has changed. Reload and review the current action before deciding.'
+        : 'The decision could not be saved. Reload the approval and try again.',
+    },
+    retryAfter(result),
+  );
 }
 
 function isStale(payload: unknown): boolean {
@@ -207,8 +220,13 @@ async function readForm(request: IncomingMessage): Promise<URLSearchParams | und
   return size > 16_384 ? undefined : new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
 }
 
-function sendPage(response: ServerResponse, status: number, view: ApprovalView): void {
-  send(response, status, renderDocument(Page(view)), 'text/html; charset=utf-8');
+function sendPage(
+  response: ServerResponse,
+  status: number,
+  view: ApprovalView,
+  headers: Readonly<Record<string, string>> = {},
+): void {
+  send(response, status, renderDocument(Page(view)), 'text/html; charset=utf-8', headers);
 }
 
 function send(
@@ -216,7 +234,8 @@ function send(
   status: number,
   body: string,
   type = 'text/plain; charset=utf-8',
+  headers: Readonly<Record<string, string>> = {},
 ): void {
-  response.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
+  response.writeHead(status, { ...headers, 'content-type': type, 'cache-control': 'no-store' });
   response.end(body);
 }

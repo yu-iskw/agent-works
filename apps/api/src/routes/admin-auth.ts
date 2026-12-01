@@ -1,5 +1,6 @@
 import { IAP_ASSERTION_HEADER } from '@agent-works/domain';
 
+import { GroupsUnavailable } from '../auth/directory.js';
 import { Unauthenticated } from '../auth/iap.js';
 import { headerValue } from '../http.js';
 
@@ -25,6 +26,7 @@ export function requireAdmin(
       if (!roles.includes('Admin')) return { status: 403, body: { error: 'forbidden' } };
       return await operation(caller.sub, request);
     } catch (error) {
+      if (error instanceof GroupsUnavailable) throw error;
       if (error instanceof Unauthenticated)
         return { status: 401, body: { error: 'unauthenticated' } };
       return { status: 503, body: { error: 'suspension_store_unavailable' } };

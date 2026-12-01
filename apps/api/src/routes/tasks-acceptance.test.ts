@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createMemoryTaskPorts } from '../ports/memory/task-ports.js';
 import { createSkillRegistry } from '../skills/registry.js';
+import { withRoles } from '../testing/directory.js';
 import { taskAuthorization } from '../testing/task-authorization.js';
 
 import { createTaskRoutes } from './tasks.js';
@@ -103,10 +104,12 @@ describe('asynchronous task acceptance', () => {
       wire: {
         ...taskAuthorization.wire,
         groups: () =>
-          Promise.resolve({
-            groups: ['agent-users@company.example'],
-            observedAt: instant.toISOString(),
-          }),
+          Promise.resolve(
+            withRoles({
+              groups: ['agent-users@company.example'],
+              observedAt: instant.toISOString(),
+            }),
+          ),
       },
     };
     const firstRoutes = createTaskRoutes(ledger, verify, skills, authorization, dispatch);

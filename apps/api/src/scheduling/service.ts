@@ -5,6 +5,7 @@ import {
   scheduleSpecSchema,
 } from '@agent-works/domain';
 
+import { groupsSnapshotStale } from '../auth/directory.js';
 import { ScheduleConflict } from '../ports/schedule-port.js';
 import { InvocationStopped } from '../suspension/enforcement.js';
 
@@ -96,7 +97,8 @@ async function tickSchedule(deps: SchedulerDeps, row: ScheduleRecord): Promise<v
   const now = deps.now();
   await releaseTerminalRuns(deps, row);
   const stop = await stopReason(deps, row, now);
-  if (stop !== undefined) {
+  // A groups outage fails the runs due now (fire denies them); it never revokes the schedule.
+  if (stop !== undefined && stop !== groupsSnapshotStale) {
     if (row.state === 'active') await revoke(deps, row, stop);
     await cancelRuns(deps, row, stop);
     return;
@@ -107,13 +109,13 @@ async function tickSchedule(deps: SchedulerDeps, row: ScheduleRecord): Promise<v
     (v) => v.status === 'dispatching' && Date.parse(v.leaseUntil) <= now.getTime(),
   )) {
     const event = run.eventKey === null ? null : await eventForRun(deps, run);
-    await fire(deps, row, run.fireAt, event);
+    await fire(deps, row, run.fireAt, event, stop);
   }
   // Trigger-backed schedules are event-only. Their timing is retained for the common spec contract.
   const triggers = await deps.store.triggers(row.spec.sponsor.sub);
   if (triggers.some((v) => v.scheduleId === row.spec.id)) return;
   const slot = dueSlot(row.spec, row.cursor, now);
-  if (slot !== undefined) await fire(deps, row, slot, null);
+  if (slot !== undefined) await fire(deps, row, slot, null, stop);
   await deps.store.advance(row.spec.id, now.toISOString());
 }
 async function eventForRun(deps: SchedulerDeps, run: ScheduleRun): Promise<ReceivedEvent | null> {
@@ -132,6 +134,7 @@ async function fire(
   row: ScheduleRecord,
   fireAt: string,
   event: ReceivedEvent | null,
+  denial?: string,
 ): Promise<ScheduleRun | undefined> {
   const now = deps.now();
   const run = await deps.store.claim({
@@ -144,6 +147,7 @@ async function fire(
   });
   if (run === undefined) return undefined;
   try {
+    if (denial !== undefined) throw new ScheduleDenied(denial);
     if (!inAllowedWindow(row.spec, now) || !inAllowedWindow(row.spec, new Date(fireAt)))
       throw new ScheduleDenied('OUTSIDE_WINDOW');
     const input = await admit(row, run, now, deps);

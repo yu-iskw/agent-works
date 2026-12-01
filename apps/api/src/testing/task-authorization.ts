@@ -1,3 +1,5 @@
+import { withRoles } from './directory.js';
+
 import type { TaskAuthorization } from '../routes/tasks.js';
 import type { AuthorizedCaller } from '../skills/incident.js';
 
@@ -5,10 +7,12 @@ export const taskAuthorization = {
   now: () => new Date(),
   wire: {
     groups: () =>
-      Promise.resolve({
-        groups: ['agent-users@company.example'],
-        observedAt: new Date().toISOString(),
-      }),
+      Promise.resolve(
+        withRoles({
+          groups: ['agent-users@company.example'],
+          observedAt: new Date().toISOString(),
+        }),
+      ),
     policyInput: () =>
       Promise.resolve({
         facts: {

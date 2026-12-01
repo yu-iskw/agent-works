@@ -1,7 +1,8 @@
 import { IAP_ASSERTION_HEADER } from '@agent-works/domain';
 
+import { GroupsUnavailable } from './auth/directory.js';
 import { Unauthenticated, Unavailable } from './auth/iap.js';
-import { createListener, headerValue, readLimited } from './http.js';
+import { createListener, headerValue, readLimited, sendGroupsUnavailable } from './http.js';
 import { createMemoryTaskPorts } from './ports/memory/task-ports.js';
 import { createApprovalsRoute } from './routes/approvals.js';
 import { createRouteTable, matchSlot } from './routes/index.js';
@@ -113,6 +114,10 @@ async function dispatch(
 
 function dispatchError(error: unknown, response: ServerResponse): void {
   if (response.headersSent) return;
+  if (error instanceof GroupsUnavailable) {
+    sendGroupsUnavailable(response, error);
+    return;
+  }
   if (error instanceof Unauthenticated || error instanceof Unavailable) {
     const unauthenticated = error instanceof Unauthenticated;
     response.writeHead(unauthenticated ? 401 : 503, { 'content-type': jsonType });
