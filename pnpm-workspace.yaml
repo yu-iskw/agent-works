@@ -65,3 +65,8 @@ overrides:
 # for type imports (189 import-x/order errors). Drop this patch when adopting import-x ^4.18 and reformatting imports.
 patchedDependencies:
   eslint-plugin-import-x@4.16.2: patches/eslint-plugin-import-x@4.16.2.patch
+  # postgres.js 3.4.9 throws an uncaught TypeError (reading 'write' of a null socket) when a query runs on
+  # a closed connection, e.g. sql.begin's rollback after a database crash mid-transaction (the ops-04
+  # crash-under-load flake). The patch rejects that query with CONNECTION_CLOSED instead.
+  # Drop it once upstream postgres.js fixes execute() in src/connection.js.
+  postgres@3.4.9: patches/postgres@3.4.9.patch
