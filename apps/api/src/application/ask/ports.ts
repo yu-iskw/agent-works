@@ -1,8 +1,8 @@
+import type { Membership } from '../../auth/directory.js';
 import type { Caller } from '../../auth/iap.js';
 import type { LedgerPort } from '../../ports/ledger-port.js';
 import type { SearchPort } from '../../ports/search-port.js';
 import type { Drive } from '../../retrieval/drive-port.js';
-import type { GroupSnapshot } from '../../retrieval/search.js';
 import type { AgentRunner } from '@agent-works/agent-runtime/port';
 import type {
   AuditEvent,
@@ -39,7 +39,7 @@ export type AskClock = () => Date;
 export type AskWire = {
   readonly search: SearchPort;
   readonly ledger: LedgerPort;
-  readonly groups: (caller: Caller) => Promise<GroupSnapshot>;
+  readonly groups: (caller: Caller) => Promise<Membership>;
   readonly policyInput?: (
     caller: Caller,
     context: SearchContext,

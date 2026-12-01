@@ -124,14 +124,14 @@ describe('evidence bundle', () => {
     bundle = buildBundle({ ...base, imageDigests: [digest], securityInput: securityRecord });
   });
 
-  it('binds sha, digests, all 34 migrations, configs, corpus and invariant map', () => {
+  it('binds sha, digests, all 35 migrations, configs, corpus and invariant map', () => {
     expect(bundle).toMatchObject({ sourceSha: sha, imageDigests: [digest], missingBindings: [] });
     expect(bundle.label).toBe('offline');
     expect(bundle.notAReleaseApproval).toBe(true);
     expect(bundle.migrations).toMatchObject({
-      count: 34,
+      count: 35,
       first: '0001',
-      last: '0034',
+      last: '0035',
       contiguous: true,
     });
     const gateConfig = bundle.configRevisions.find((c) => c.path === 'evals/gate-config.json');
@@ -244,8 +244,8 @@ describe('migration completeness', () => {
     expect(result.problems).toHaveLength(1);
   });
 
-  it('matches the real directory: 0001 to 0034', () => {
-    expect(migrationEntries(root)).toMatchObject({ count: 34, contiguous: true, last: '0034' });
+  it('matches the real directory: 0001 to 0035', () => {
+    expect(migrationEntries(root)).toMatchObject({ count: 35, contiguous: true, last: '0035' });
   });
 });
 

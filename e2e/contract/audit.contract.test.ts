@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
 
 import { createMemoryLedgerPort } from '../../apps/api/src/ports/memory/ledger-port.js';
+import { withRoles } from '../../apps/api/src/testing/directory.js';
 import { startStack } from '../../apps/api/src/testing/stack.js';
 import { createLlm } from '../../packages/fakes/src/fake-llm.js';
 import { listen } from '../../packages/fakes/src/http.js';
@@ -80,7 +81,8 @@ it('audit.reconcile', async () => {
             within_time_and_budget_bounds: true,
           },
         }),
-      groups: () => Promise.resolve({ groups: ['agent-users@company.example'], observedAt: at }),
+      groups: () =>
+        Promise.resolve(withRoles({ groups: ['agent-users@company.example'], observedAt: at })),
     },
   });
   try {

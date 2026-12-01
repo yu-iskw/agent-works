@@ -14,6 +14,7 @@ export function createAdminHandler(options: WebAppOptions): RequestListener {
           response,
           error instanceof AdminServiceError ? error.status : 503,
           'Administration is unavailable. Reload before retrying.',
+          error instanceof AdminServiceError ? error.headers : {},
         );
     });
   };
@@ -75,8 +76,14 @@ async function handle(
     }),
   );
 }
-function send(response: ServerResponse, status: number, html: string): void {
+function send(
+  response: ServerResponse,
+  status: number,
+  html: string,
+  headers: Readonly<Record<string, string>> = {},
+): void {
   response.writeHead(status, {
+    ...headers,
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'no-store',
     'content-security-policy': "default-src 'none'; form-action 'self'; frame-ancestors 'none'",

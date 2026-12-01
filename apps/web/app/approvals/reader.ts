@@ -1,5 +1,7 @@
 import { IAP_ASSERTION_HEADER, approvalApiSchema } from '@agent-works/domain';
 
+import { UpstreamUnavailable, apiTimeoutMs } from '../retry-after.js';
+
 import type { ApprovalApi } from '@agent-works/domain';
 import type { IncomingMessage } from 'node:http';
 
@@ -16,11 +18,11 @@ export function createApprovalReader(options: {
       {
         method: 'GET',
         headers: typeof assertion === 'string' ? { [IAP_ASSERTION_HEADER]: assertion } : {},
-        signal: AbortSignal.timeout(1500),
+        signal: AbortSignal.timeout(apiTimeoutMs),
       },
     );
     if (response.status === 404) return undefined;
-    if (!response.ok) throw new Error('Approval read failed');
+    if (!response.ok) throw new UpstreamUnavailable(response);
     const approval = approvalApiSchema.parse(await response.json());
     if (approval.kind !== 'detail' || approval.id !== id)
       throw new Error('Invalid approval detail');

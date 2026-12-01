@@ -57,7 +57,9 @@ describe('production startup', () => {
     ['model', { LLM_URL: 'http://fake-llm:8083' }, 'local-fake'],
     ['model', { LLM_URL: undefined }, 'missing'],
     ['source-storage', { DRIVE_URL: 'http://localhost:8082' }, 'local-fake'],
-    ['source-storage', { DIRECTORY_URL: undefined }, 'missing'],
+    ['source-storage', { DRIVE_URL: undefined }, 'missing'],
+    ['directory', { DIRECTORY_URL: 'http://localhost:8086' }, 'local-fake'],
+    ['directory', { DIRECTORY_URL: undefined }, 'missing'],
     ['authority-persistence', { DATABASE_URL: 'memory://tasks' }, 'local-fake'],
     ['authority-persistence', { DATABASE_URL: 'postgres://u:p@127.0.0.1/db' }, 'local-fake'],
     ['authority-persistence', { DATABASE_URL: undefined }, 'missing'],
@@ -78,6 +80,22 @@ describe('production startup', () => {
     expect(
       error.reports.every((report) => report.name === name || report.name === 'required-config'),
     ).toBe(true);
+  });
+
+  it('accepts Workspace groups with no DIRECTORY_URL, and requires their addresses', () => {
+    const groups = {
+      DIRECTORY_PROVIDER: 'cloud_identity',
+      DIRECTORY_USERS_GROUP: 'agent-users-prod@corp.example',
+      DIRECTORY_REVIEWERS_GROUP: 'agent-reviewers-prod@corp.example',
+      DIRECTORY_ADMINS_GROUP: 'agent-admins-prod@corp.example',
+    };
+    expect(() => assertStartup({ ...without('DIRECTORY_URL'), ...groups })).not.toThrow();
+    const error = rejected({
+      ...without('DIRECTORY_URL'),
+      ...groups,
+      DIRECTORY_ADMINS_GROUP: undefined,
+    });
+    expect(error.reports.map((report) => report.name)).toEqual(['required-config']);
   });
 
   it('rejects real incident ticketing while its receipts are process-local', () => {
@@ -118,20 +136,25 @@ describe('production startup', () => {
   });
 });
 
+const noPrincipals = {
+  record: () => Promise.resolve(),
+  emailFor: () => Promise.resolve(undefined),
+};
+
 describe('provider ports', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('builds real ports from valid config without any network call', () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
-    const ports = buildProviderPorts(loadConfig(realEnv), realEnv, () => new Date());
+    const ports = buildProviderPorts(loadConfig(realEnv), realEnv, () => new Date(), noPrincipals);
     expect(ports.oauthProvider).toBeDefined();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it('surfaces a directory outage as an error, never a fabricated result', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('connect ECONNREFUSED')));
-    const ports = buildProviderPorts(loadConfig(realEnv), realEnv, () => new Date());
+    const ports = buildProviderPorts(loadConfig(realEnv), realEnv, () => new Date(), noPrincipals);
     await expect(ports.groups('alice')).rejects.toThrow();
   });
 });

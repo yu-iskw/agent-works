@@ -1,9 +1,15 @@
 import { IAP_ASSERTION_HEADER, scheduleRecordSchema } from '@agent-works/domain';
 
+import { apiTimeoutMs, retryAfter } from '../retry-after.js';
+
 import type { WebAppOptions } from '../web-app.js';
 import type { IncomingMessage } from 'node:http';
 export class ScheduleServiceError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    /** aw-api's retry hint, passed on to the browser (ADR 0009). */
+    readonly headers: Readonly<Record<string, string>> = {},
+  ) {
     super('Schedules service request failed');
   }
 }
@@ -18,9 +24,9 @@ export function scheduleClient(options: WebAppOptions, request: IncomingMessage)
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       redirect: 'error',
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(apiTimeoutMs),
     });
-    if (!response.ok) throw new ScheduleServiceError(response.status);
+    if (!response.ok) throw new ScheduleServiceError(response.status, retryAfter(response));
     return (await response.json()) as unknown;
   }
   return {

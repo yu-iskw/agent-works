@@ -4,7 +4,6 @@ import {
   approvalDecidedSchema,
 } from '@agent-works/domain';
 
-import { createRoleResolver } from '../auth/directory.js';
 import { Unauthenticated, Unavailable } from '../auth/iap.js';
 import { headerValue } from '../http.js';
 
@@ -42,7 +41,7 @@ export const approvalsDecideMatch = /^\/v1\/approvals\/([^/]+):decide$/;
 export type ApprovalsDeps = {
   readonly store: ApprovalStore;
   readonly verify: VerifyAssertion;
-  readonly rolesFor?: (sub: string) => Promise<readonly AppRole[]>;
+  readonly rolesFor: (sub: string) => Promise<readonly AppRole[]>;
 };
 
 type ApiRequest = Parameters<Route>[0];
@@ -62,12 +61,10 @@ type Facts = {
 };
 
 export function createApprovalsRoute(deps: ApprovalsDeps): Route {
-  const resolved = { ...deps, rolesFor: deps.rolesFor ?? envRoles() };
-  return (request) =>
-    request.method === 'GET' ? read(resolved, request) : decide(resolved, request);
+  return (request) => (request.method === 'GET' ? read(deps, request) : decide(deps, request));
 }
 
-async function read(deps: Required<ApprovalsDeps>, request: ApiRequest): Promise<ApiReply> {
+async function read(deps: ApprovalsDeps, request: ApiRequest): Promise<ApiReply> {
   const subject = await authenticate(deps.verify, request);
   if (typeof subject !== 'string') return subject;
   const id = approvalsReadMatch.exec(request.path)?.[1];
@@ -90,7 +87,7 @@ async function read(deps: Required<ApprovalsDeps>, request: ApiRequest): Promise
   };
 }
 
-async function decide(deps: Required<ApprovalsDeps>, request: ApiRequest): Promise<ApiReply> {
+async function decide(deps: ApprovalsDeps, request: ApiRequest): Promise<ApiReply> {
   const subject = await authenticate(deps.verify, request);
   if (typeof subject !== 'string') return subject;
   if (!hasCsrf(request.headers)) return csrfMissing;
@@ -205,14 +202,4 @@ async function authenticate(
     if (error instanceof Unavailable) return unavailable;
     throw error;
   }
-}
-
-function envRoles(): (sub: string) => Promise<readonly AppRole[]> {
-  let resolver: ((sub: string) => Promise<readonly AppRole[]>) | undefined;
-  return (sub) => {
-    const baseUrl = process.env.DIRECTORY_URL;
-    if (baseUrl === undefined || baseUrl.length === 0) return Promise.resolve([]);
-    resolver ??= createRoleResolver({ baseUrl });
-    return resolver(sub);
-  };
 }

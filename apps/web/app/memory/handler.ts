@@ -1,4 +1,6 @@
-import { memoryClient } from './client.js';
+import { apiTimeoutMs, retryAfter } from '../retry-after.js';
+
+import { MemoryServiceError, memoryClient } from './client.js';
 import { memoryCookie, memoryCsrf, memoryCsrfValid } from './csrf.js';
 import { memoryCommand, readMemoryForm } from './form.js';
 import { memoryPage } from './page.js';
@@ -7,9 +9,15 @@ import type { WebAppOptions } from '../web-app.js';
 import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http';
 export function createMemoryHandler(options: WebAppOptions): RequestListener {
   return (request, response) => {
-    void handle(options, request, response).catch(() => {
+    void handle(options, request, response).catch((error: unknown) => {
       if (!response.headersSent)
-        send(response, 503, 'Memory is unavailable. Reload before retrying.');
+        send(
+          response,
+          503,
+          'Memory is unavailable. Reload before retrying.',
+          undefined,
+          error instanceof MemoryServiceError ? retryAfter(error.response) : {},
+        );
     });
   };
 }
@@ -19,7 +27,7 @@ async function handle(
   response: ServerResponse,
 ): Promise<void> {
   const path = URL.parse(request.url ?? '/', 'http://localhost')?.pathname;
-  const client = memoryClient(options, request);
+  const client = memoryClient(options, request, apiTimeoutMs);
   const token = memoryCsrf(request);
   if (request.method === 'GET' && path === '/memory/export') {
     send(response, 200, JSON.stringify(await client.export(), null, 2), 'application/json');
@@ -69,8 +77,10 @@ function send(
   status: number,
   body: string,
   type = 'text/html; charset=utf-8',
+  headers: Readonly<Record<string, string>> = {},
 ): void {
   response.writeHead(status, {
+    ...headers,
     'content-type': type,
     'cache-control': 'no-store',
     'content-security-policy': "default-src 'none'; form-action 'self'; frame-ancestors 'none'",

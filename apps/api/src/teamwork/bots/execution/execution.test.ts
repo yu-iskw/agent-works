@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import postgres from 'postgres';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createAdmissionService } from '../../../admission/postgres-admission.js';
 import { applyStandingGrantMigration } from '../../../authority-lifecycle/migration.js';
@@ -968,6 +968,51 @@ describe('durable bot execution', () => {
 });
 
 // Regressions for the independent milestone review (ledger/review-final.md).
+describe('directory outages (ADR 0009)', () => {
+  it('a directory outage that outlasts the background retries fails the run as groups_snapshot_stale', async () => {
+    await publish(definition('per_run'));
+    const id = await start();
+    await approve(id);
+    const isMember = vi.fn(() => Promise.reject(new Error('directory 503')));
+    Object.assign(options.deps, { directory: { isMember } });
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      const state = { settled: false };
+      const draining = drain().finally(() => {
+        state.settled = true;
+      });
+      while (!state.settled) {
+        await new Promise((resolve) => setImmediate(resolve));
+        await vi.advanceTimersByTimeAsync(10_000);
+      }
+      await draining;
+    } finally {
+      vi.useRealTimers();
+      Object.assign(options.deps, { directory: undefined });
+    }
+    expect(isMember).toHaveBeenCalledTimes(4);
+    expect((await runView(options, alice, id)).lastError?.code).toBe('groups_snapshot_stale');
+    expect(agent.calls).toHaveLength(0);
+  });
+  it('an owner approving during a directory outage is refused as retryable and decides nothing', async () => {
+    await publish(definition('per_run'));
+    const id = await start();
+    const isMember = vi.fn(() => Promise.reject(new Error('directory 503')));
+    Object.assign(options.deps, { directory: { isMember } });
+    try {
+      await expect(approve(id)).rejects.toMatchObject({
+        code: 'resolution_unavailable',
+        status: 503,
+      });
+    } finally {
+      Object.assign(options.deps, { directory: undefined });
+    }
+    expect(isMember).toHaveBeenCalledTimes(1);
+    const view = await runView(options, alice, id);
+    expect(view.lastError).toBeNull();
+    expect(view.approvals.some((a) => a.state === 'pending')).toBe(true);
+  });
+});
 describe('bot execution review regressions', () => {
   it('retrying a declined checkpoint asks again and the run can complete (CR-02)', async () => {
     await publish(definition('checkpoints_only'));

@@ -6,6 +6,7 @@ import { createAdmissionService } from './admission/postgres-admission.js';
 import { createScriptedRunner } from './agent/scripted-runner.js';
 import { createApp } from './app.js';
 import { createPostgresAuditLog } from './audit/write.js';
+import { createPostgresPrincipals } from './auth/principals.js';
 import { createPostgresApprovalStore } from './broker/approvals.js';
 import { admittedSkill } from './composition/admission.js';
 import { buildBackgroundLoops } from './composition/background.js';
@@ -57,7 +58,7 @@ const telemetry = buildTelemetry(wiring);
 const config = loadConfig(process.env);
 const sql = await openDatabase(config.databaseUrl);
 const now = () => new Date();
-const ports = buildProviderPorts(config, process.env, now);
+const ports = buildProviderPorts(config, process.env, now, createPostgresPrincipals(sql));
 const { drive, groups, rolesFor, oauthUrl } = ports;
 const ledger = createPostgresLedgerPort(sql, now);
 const suspensionLedger = createPostgresSuspensionLedger(sql);
@@ -228,7 +229,7 @@ const server = createServer(
     now,
     oauth,
     oauthConnections: { read: createPostgresOAuthConnectionsReader(sql), now },
-    approvals: { store: createPostgresApprovalStore(sql) },
+    approvals: { store: createPostgresApprovalStore(sql), rolesFor },
     workbench: workbench?.route,
     wire: {
       groups: (caller) => groups(caller.sub),

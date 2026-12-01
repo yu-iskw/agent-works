@@ -166,6 +166,7 @@ test('every root/module has pinned versions, an interface, IAM evidence and plan
     'cloud_sql',
     'network',
     'bigquery_analytics',
+    'directory_alert',
   ];
   for (const path of [...roots, ...modules.map((name) => `modules/${name}`)]) {
     const dir = `infra/terraform/${path}`;

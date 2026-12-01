@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { createApprovalsHandler } from '../app/approvals/handler.js';
 import { createWorkspaceApprovalsHandler } from '../app/approvals/workspace-handler.js';
 import { createConnectionsApp } from '../app/connections/connections-app.js';
+import { readApiFetch } from '../app/service-identity.js';
 import { createWebApp } from '../app/web-app.js';
 import { createWorkbenchHandler, isWorkbenchPath } from '../app/workbench/handler.js';
 
@@ -34,6 +35,7 @@ if (entrypoint !== undefined && import.meta.url === pathToFileURL(entrypoint).hr
   }
   createWebServer({
     apiUrl,
+    fetch: readApiFetch(process.env, apiUrl),
     allowedApiHosts: process.env.AW_DEV_STACK === '1' ? ['api'] : [],
     workbench: process.env.WEB_WORKBENCH === '1',
   }).listen(Number(process.env.PORT ?? 8080), '0.0.0.0');

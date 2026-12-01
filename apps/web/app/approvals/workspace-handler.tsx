@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { approvalSchema } from '@agent-works/domain';
 
 import { renderDocument } from '../html.js';
+import { apiTimeoutMs, retryAfter } from '../retry-after.js';
 
 import { workspacePage } from './workspace-page.js';
 
@@ -50,7 +51,7 @@ async function handle(
     approvalId: id,
   });
   if (!loaded.ok) {
-    send(response, loaded.status, 'Approval unavailable.');
+    send(response, loaded.status, 'Approval unavailable.', undefined, retryAfter(loaded));
     return;
   }
   const data: unknown = await loaded.json();
@@ -102,7 +103,13 @@ async function decide(
     expectedPayloadSha256: view.approval.payloadSha256,
   });
   if (!result.ok) {
-    send(response, result.status, 'Decision could not be saved. Reload and review.');
+    send(
+      response,
+      result.status,
+      'Decision could not be saved. Reload and review.',
+      undefined,
+      retryAfter(result),
+    );
     return;
   }
   const fields = record((await result.json()) as unknown);
@@ -137,7 +144,7 @@ function apiPost(
       ...(typeof assertion === 'string' ? { 'x-goog-iap-jwt-assertion': assertion } : {}),
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(1500),
+    signal: AbortSignal.timeout(apiTimeoutMs),
   });
 }
 function validCsrf(request: IncomingMessage, form: URLSearchParams): boolean {
@@ -178,9 +185,10 @@ function send(
   status: number,
   body: string,
   type = 'text/plain; charset=utf-8',
+  headers: Readonly<Record<string, string>> = {},
 ): void {
   if (response.headersSent) return;
-  response.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
+  response.writeHead(status, { ...headers, 'content-type': type, 'cache-control': 'no-store' });
   response.end(body);
 }
 

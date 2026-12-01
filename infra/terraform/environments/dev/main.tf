@@ -16,6 +16,8 @@ locals {
     "iamcredentials.googleapis.com", "sts.googleapis.com", "storage.googleapis.com",
     "run.googleapis.com", "artifactregistry.googleapis.com", "secretmanager.googleapis.com", "iap.googleapis.com", "logging.googleapis.com", "monitoring.googleapis.com", "cloudtrace.googleapis.com",
     "aiplatform.googleapis.com", "drive.googleapis.com", "docs.googleapis.com", "gmail.googleapis.com", "calendar-json.googleapis.com",
+    # ADR 0009: aw-api reads its role groups with groups.memberships.list.
+    "cloudidentity.googleapis.com",
   ])
   apis = setunion(local.base_apis,
     var.enable_workflows ? toset(["workflows.googleapis.com", "workflowexecutions.googleapis.com"]) : toset([]),

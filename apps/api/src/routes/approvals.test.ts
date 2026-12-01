@@ -92,6 +92,7 @@ it('selects the decide route only when AW_APPROVALS=real', () => {
   expect(selectRoute(approvalsDecideSlot, {})).toBe(approvalsDecideSlot.stub);
   const route = createApprovalsRoute({
     store: createMemoryApprovalStore(),
+    rolesFor: () => Promise.resolve([]),
     verify: verifyCaller(),
   });
   expect(selectRoute({ ...approvalsDecideSlot, real: route }, { AW_APPROVALS: 'real' })).toBe(
@@ -232,6 +233,7 @@ it.each([
 ])('approval read handles authentication failure $status', async ({ error, status }) => {
   const route = createApprovalsRoute({
     store: createMemoryApprovalStore(),
+    rolesFor: () => Promise.resolve([]),
     verify: () => Promise.reject(error),
   });
   expect(

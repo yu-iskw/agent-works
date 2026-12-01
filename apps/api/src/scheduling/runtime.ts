@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
-import { rolesAt } from '../auth/directory.js';
+import {
+  GroupsUnavailable,
+  groupsSnapshotStale,
+  maxSnapshotAgeMs,
+  readInBackground,
+  rolesAt,
+} from '../auth/directory.js';
 import { applyBudgetMigration } from '../finops/migration.js';
 import { createPostgresBudgetPort } from '../finops/postgres-budget.js';
 import { createPostgresSchedulePort } from '../ports/schedule-postgres.js';
@@ -10,6 +16,7 @@ import {
   createPostgresWorkflowPort,
 } from '../workflow/postgres-workflow.js';
 
+import { ScheduleDenied } from './authority.js';
 import { createScheduleCancel } from './cancel.js';
 import { readScheduleConfiguration } from './configuration.js';
 import { createLocalConsentRegistry } from './consent.js';
@@ -20,6 +27,8 @@ import { createScheduleWorker } from './worker.js';
 
 import type { AuthorityResolver } from './authority.js';
 import type { ScheduleConfiguration } from './configuration.js';
+import type { SchedulerDeps } from './service.js';
+import type { GroupReader } from '../auth/directory.js';
 import type { VerifyAssertion } from '../auth/iap.js';
 import type { BudgetPort } from '../finops/budget-port.js';
 import type { DispatchPort } from '../ports/dispatch-port.js';
@@ -35,7 +44,7 @@ export type ScheduleRuntimeOptions = {
   ledger: LedgerPort;
   skills: SkillRegistry;
   suspension: SuspensionEnforcer;
-  groups: (sub: string) => Promise<{ sub: string; groups: string[]; observedAt: string }>;
+  groups: GroupReader;
   now: () => Date;
   configurationPath?: string;
   /** Wraps the sponsor-authority resolver, e.g. with the routine grant check. Absent keeps it as is. */
@@ -68,7 +77,7 @@ export function createScheduleRuntime(options: ScheduleRuntimeOptions) {
     inferenceSteps: 1000000,
     parallelism: 1000000,
   };
-  const scheduler = createScheduler({
+  const deps: SchedulerDeps = {
     store,
     authority,
     consent,
@@ -88,9 +97,12 @@ export function createScheduleRuntime(options: ScheduleRuntimeOptions) {
     },
     taskStatus: async (subject, id) => (await options.ledger.read(subject, id))?.status,
     engine: lazyEngine(options),
-  });
-  const worker = createScheduleWorker(scheduler, () =>
-    console.error('schedule worker operation failed'),
+  };
+  // Requests get 503 for stale groups; only the worker's ticks retry in the background.
+  const scheduler = createScheduler(deps);
+  const worker = createScheduleWorker(
+    createScheduler({ ...deps, authority: inBackground(authority, options.now) }),
+    () => console.error('schedule worker operation failed'),
   );
   return Promise.resolve({
     routes: { verify: options.verify, store, scheduler, authority },
@@ -138,7 +150,7 @@ function runtimeAuthority(
       context: {
         userSubject: snapshot.sub,
         enterpriseId: spec.sponsor.enterpriseId,
-        authorizedGroups: snapshot.groups,
+        authorizedGroups: [...snapshot.groups],
         groupsObservedAt: snapshot.observedAt,
         allowedSources: privilege.sources,
         taskPurpose: spec.purpose,
@@ -147,6 +159,27 @@ function runtimeAuthority(
         resultCountLimit: 10,
       },
     };
+  };
+}
+
+/**
+ * A scheduled run has no caller waiting: retry, then fail the run instead of returning 503. Once a
+ * retry window runs out, later reads within 60 s try once, so an outage costs one window per
+ * tick rather than one per schedule.
+ */
+function inBackground(authority: AuthorityResolver, now: () => Date): AuthorityResolver {
+  let outageUntil = 0;
+  return async (spec) => {
+    const current =
+      now().getTime() < outageUntil
+        ? await authority(spec).catch((error: unknown) => {
+            if (error instanceof GroupsUnavailable) return groupsSnapshotStale;
+            throw error;
+          })
+        : await readInBackground(() => authority(spec));
+    if (current !== groupsSnapshotStale) return current;
+    outageUntil = now().getTime() + maxSnapshotAgeMs;
+    throw new ScheduleDenied(groupsSnapshotStale);
   };
 }
 

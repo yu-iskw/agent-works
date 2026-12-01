@@ -231,3 +231,49 @@ test('forged identity headers and ids are never forwarded or trusted', async () 
     await close(server);
   }
 });
+
+test('a stale groups 503 passes Retry-After to the browser; other failures add none', async () => {
+  let hint: string | undefined = '6';
+  const load: typeof fetch = () =>
+    Promise.resolve(
+      Response.json(
+        { error: 'unavailable' },
+        { status: 503, headers: hint === undefined ? {} : { 'retry-after': hint } },
+      ),
+    );
+  const { server, url } = await open(load);
+  try {
+    const read = () =>
+      fetch(`${url}/tasks/task-1`, { headers: { [IAP_ASSERTION_HEADER]: 'signed-user-a' } });
+    const stale = await read();
+    expect(stale.status).toBe(503);
+    expect(stale.headers.get('retry-after')).toBe('6');
+    hint = 'soon';
+    expect((await read()).headers.get('retry-after')).toBeNull();
+    hint = undefined;
+    expect((await read()).headers.get('retry-after')).toBeNull();
+  } finally {
+    await close(server);
+  }
+});
+
+test('waits out a slow aw-api answer, such as an on-the-spot groups refresh', async () => {
+  // Like real fetch, the stub rejects when the handler's timeout signal fires first.
+  const delayed: typeof fetch = (_input, init) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => resolve(Response.json(task)), 3_000);
+      init?.signal?.addEventListener('abort', () => {
+        clearTimeout(timer);
+        reject(new Error('aborted'));
+      });
+    });
+  const { server, url } = await open(delayed);
+  try {
+    const response = await fetch(`${url}/tasks/task-1`, {
+      headers: { [IAP_ASSERTION_HEADER]: 'signed-user-a' },
+    });
+    expect(response.status).toBe(200);
+  } finally {
+    await close(server);
+  }
+}, 10_000);

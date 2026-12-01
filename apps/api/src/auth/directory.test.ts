@@ -1,20 +1,27 @@
 import { listen } from '@agent-works/fakes';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createRoleResolver } from './directory.js';
+import {
+  GroupsUnavailable,
+  createHttpGroupReader,
+  groupsSnapshotStale,
+  localRoleGroups,
+  readInBackground,
+  rolesAt,
+} from './directory.js';
 
-import type { AppRole } from './directory.js';
+import type { AppRole, RoleGroups } from './directory.js';
 
 const users = 'agent-users@company.example';
 const reviewers = 'agent-reviewers@company.example';
 const admins = 'agent-admins@company.example';
 const observedAt = '2026-01-01T00:00:00.000Z';
 const observedMs = Date.parse(observedAt);
-const fiveMinutesMs = 300_000;
+const sixtySecondsMs = 60_000;
 
 type Handler = Parameters<typeof listen>[0];
 
-describe('createRoleResolver', () => {
+describe('createHttpGroupReader', () => {
   const closers: (() => Promise<void>)[] = [];
 
   afterEach(async () => {
@@ -32,18 +39,16 @@ describe('createRoleResolver', () => {
     return () => ({ status, body, headers });
   }
 
-  function neverReplies(): Handler {
-    return () => new Promise(() => undefined);
-  }
-
   async function rolesFor(
     sub: string,
     body: unknown,
     nowMs: number,
     status = 200,
+    roleGroups: RoleGroups = localRoleGroups,
   ): Promise<readonly AppRole[]> {
     const baseUrl = await serve(reply(body, status));
-    return createRoleResolver({ baseUrl, now: () => nowMs })(sub);
+    const snapshot = await createHttpGroupReader({ baseUrl, roleGroups, now: () => nowMs })(sub);
+    return rolesAt(snapshot, nowMs);
   }
 
   it('maps the agent-users group to Employee when the snapshot is fresh', async () => {
@@ -64,6 +69,16 @@ describe('createRoleResolver', () => {
     ]);
   });
 
+  it('reads the role groups of its own environment, not the local defaults', async () => {
+    const dev = {
+      Employee: 'agent-users-dev@corp.test',
+      Reviewer: 'agent-reviewers-dev@corp.test',
+      Admin: 'agent-admins-dev@corp.test',
+    };
+    const body = { sub: 'bob', groups: [users, dev.Reviewer], observedAt };
+    await expect(rolesFor('bob', body, observedMs, 200, dev)).resolves.toEqual(['Reviewer']);
+  });
+
   it('does not infer lower roles from the admin group', async () => {
     const body = { sub: 'alice', groups: [admins], observedAt };
     await expect(rolesFor('alice', body, observedMs)).resolves.toEqual(['Admin']);
@@ -74,19 +89,20 @@ describe('createRoleResolver', () => {
     await expect(rolesFor('bob', body, observedMs)).resolves.toEqual([]);
   });
 
-  it('returns no roles after a revocation drops the group, even when fresh', async () => {
-    const body = { sub: 'bob', groups: [], observedAt: '2026-01-01T00:01:00.000Z' };
-    await expect(rolesFor('bob', body, observedMs + 60_000)).resolves.toEqual([]);
+  it('gives an unknown subject no roles', async () => {
+    await expect(rolesFor('bob', { error: 'not found' }, observedMs, 404)).resolves.toEqual([]);
   });
 
-  it('accepts a snapshot exactly five minutes old', async () => {
+  it('accepts a snapshot exactly 60 seconds old', async () => {
     const body = { sub: 'bob', groups: [users], observedAt };
-    await expect(rolesFor('bob', body, observedMs + fiveMinutesMs)).resolves.toEqual(['Employee']);
+    await expect(rolesFor('bob', body, observedMs + sixtySecondsMs)).resolves.toEqual(['Employee']);
   });
 
-  it('rejects a snapshot one millisecond past five minutes', async () => {
+  it('rejects a snapshot one millisecond past 60 seconds as unavailable', async () => {
     const body = { sub: 'bob', groups: [users], observedAt };
-    await expect(rolesFor('bob', body, observedMs + fiveMinutesMs + 1)).resolves.toEqual([]);
+    await expect(rolesFor('bob', body, observedMs + sixtySecondsMs + 1)).rejects.toBeInstanceOf(
+      GroupsUnavailable,
+    );
   });
 
   it('accepts a snapshot stamped 30 seconds ahead of the local clock', async () => {
@@ -96,20 +112,12 @@ describe('createRoleResolver', () => {
 
   it('rejects a snapshot stamped more than 30 seconds ahead of the local clock', async () => {
     const body = { sub: 'bob', groups: [users], observedAt };
-    await expect(rolesFor('bob', body, observedMs - 30_001)).resolves.toEqual([]);
-  });
-
-  it('reads the wall clock by default', async () => {
-    const current = await serve(
-      reply({ sub: 'bob', groups: [users], observedAt: new Date().toISOString() }),
+    await expect(rolesFor('bob', body, observedMs - 30_001)).rejects.toBeInstanceOf(
+      GroupsUnavailable,
     );
-    await expect(createRoleResolver({ baseUrl: current })('bob')).resolves.toEqual(['Employee']);
-    const seeded = await serve(reply({ sub: 'bob', groups: [users], observedAt }));
-    await expect(createRoleResolver({ baseUrl: seeded })('bob')).resolves.toEqual([]);
   });
 
   it.each([
-    ['unknown subject', 404, { error: 'not found' }],
     ['directory error', 500, { error: 'boom' }],
     ['not an object', 200, 'ok'],
     ['groups is not a list', 200, { sub: 'bob', groups: users, observedAt }],
@@ -122,34 +130,38 @@ describe('createRoleResolver', () => {
     ],
     ['observedAt is missing', 200, { sub: 'bob', groups: [users] }],
     ['the snapshot belongs to another subject', 200, { sub: 'alice', groups: [users], observedAt }],
-  ])('returns no roles when %s', async (_name, status, body) => {
-    await expect(rolesFor('bob', body, observedMs, status)).resolves.toEqual([]);
+  ])('is unavailable, with a retry hint, when %s', async (_name, status, body) => {
+    const error: unknown = await rolesFor('bob', body, observedMs, status).catch(
+      (reason: unknown) => reason,
+    );
+    expect(error).toBeInstanceOf(GroupsUnavailable);
+    expect((error as GroupsUnavailable).retryAfterSeconds).toBe(3);
   });
 
-  it('returns no roles when the directory is unreachable', async () => {
-    const good = { sub: 'bob', groups: [users], observedAt };
-    const server = await listen(reply(good), 0);
+  it('is unavailable when the directory is unreachable', async () => {
+    const server = await listen(reply({ sub: 'bob', groups: [users], observedAt }), 0);
     await server.close();
-    const resolve = createRoleResolver({ baseUrl: server.url, now: () => observedMs });
-    await expect(resolve('bob')).resolves.toEqual([]);
+    const read = createHttpGroupReader({ baseUrl: server.url, roleGroups: localRoleGroups });
+    await expect(read('bob')).rejects.toBeInstanceOf(GroupsUnavailable);
   });
 
-  it('returns no roles when the directory does not answer in time', async () => {
-    const baseUrl = await serve(neverReplies());
-    const resolve = createRoleResolver({ baseUrl, now: () => observedMs, timeoutMs: 50 });
-    await expect(resolve('bob')).resolves.toEqual([]);
+  it('is unavailable when the directory does not answer in time', async () => {
+    const baseUrl = await serve(() => new Promise(() => undefined));
+    const read = createHttpGroupReader({ baseUrl, roleGroups: localRoleGroups });
+    await expect(read('bob')).rejects.toBeInstanceOf(GroupsUnavailable);
   });
 
-  it('returns no roles when the directory redirects', async () => {
-    const good = { sub: 'bob', groups: [users], observedAt };
-    const target = await serve(reply(good));
+  it('is unavailable when the directory redirects', async () => {
+    const target = await serve(reply({ sub: 'bob', groups: [users], observedAt }));
     const baseUrl = await serve(reply('', 302, { location: `${target}/snapshots/bob` }));
-    const resolve = createRoleResolver({ baseUrl, now: () => observedMs });
-    await expect(resolve('bob')).resolves.toEqual([]);
+    const read = createHttpGroupReader({ baseUrl, roleGroups: localRoleGroups });
+    await expect(read('bob')).rejects.toBeInstanceOf(GroupsUnavailable);
   });
 
   it('rejects a base URL that is not a URL when it is created', () => {
-    expect(() => createRoleResolver({ baseUrl: 'directory' })).toThrow(TypeError);
+    expect(() =>
+      createHttpGroupReader({ baseUrl: 'directory', roleGroups: localRoleGroups }),
+    ).toThrow(TypeError);
   });
 
   it('asks for the subject as one encoded path segment', async () => {
@@ -158,7 +170,82 @@ describe('createRoleResolver', () => {
       seen.push(request.url.pathname);
       return { status: 404, body: {} };
     });
-    await createRoleResolver({ baseUrl })('../revocations');
+    await createHttpGroupReader({ baseUrl, roleGroups: localRoleGroups })('../revocations');
     expect(seen).toEqual(['/snapshots/..%2Frevocations']);
+  });
+});
+
+describe('readInBackground', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('returns the first answer without waiting', async () => {
+    await expect(readInBackground(() => Promise.resolve('roles'))).resolves.toBe('roles');
+  });
+
+  it('retries a stale snapshot over about a minute, then reports groups_snapshot_stale', async () => {
+    vi.useFakeTimers();
+    const read = vi.fn(() => Promise.reject(new GroupsUnavailable(6)));
+    const result = readInBackground(read);
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(read).toHaveBeenCalledTimes(3);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(result).resolves.toBe(groupsSnapshotStale);
+    expect(read).toHaveBeenCalledTimes(4);
+  });
+
+  it('stops retrying as soon as the directory answers', async () => {
+    vi.useFakeTimers();
+    const read = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new GroupsUnavailable(6))
+      .mockResolvedValueOnce('roles');
+    const result = readInBackground(read);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await expect(result).resolves.toBe('roles');
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops waiting and retrying as soon as its job is aborted', async () => {
+    vi.useFakeTimers();
+    const read = vi.fn(() => Promise.reject(new GroupsUnavailable(6)));
+    const job = new AbortController();
+    const result = readInBackground(read, { signal: job.signal }).catch(
+      (reason: unknown) => reason,
+    );
+    await vi.advanceTimersByTimeAsync(5_000);
+    job.abort(new Error('delivery deadline'));
+    await expect(result).resolves.toMatchObject({ message: 'delivery deadline' });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not pause when its job was aborted while a read was running', async () => {
+    vi.useFakeTimers();
+    const job = new AbortController();
+    const read = vi.fn(() => {
+      job.abort(new Error('cancelled mid-read'));
+      return Promise.reject(new GroupsUnavailable(6));
+    });
+    const result = readInBackground(read, { signal: job.signal }).catch(
+      (reason: unknown) => reason,
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    await expect(result).resolves.toMatchObject({ message: 'cancelled mid-read' });
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs no attempt when its job was already aborted', async () => {
+    const read = vi.fn(() => Promise.resolve('roles'));
+    const signal = AbortSignal.abort(new Error('cancelled'));
+    await expect(readInBackground(read, { signal })).rejects.toThrow('cancelled');
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('never retries an error that is not a groups outage', async () => {
+    const read = vi.fn(() => Promise.reject(new Error('bug')));
+    await expect(readInBackground(read)).rejects.toThrow('bug');
+    expect(read).toHaveBeenCalledTimes(1);
   });
 });

@@ -6,6 +6,7 @@ import { createMemoryApprovalStore } from '../broker/approvals.js';
 import { TICKET_TOOL } from '../broker/broker.js';
 import { createMemoryTaskPorts } from '../ports/memory/task-ports.js';
 import { createTaskRoutes } from '../routes/tasks.js';
+import { withRoles } from '../testing/directory.js';
 import { authorizedCaller, taskAuthorization } from '../testing/task-authorization.js';
 
 import { createIncidentSkill } from './incident.js';
@@ -394,10 +395,12 @@ describe('incident approval boundary', () => {
         wire: {
           ...taskAuthorization.wire,
           groups: () =>
-            Promise.resolve({
-              groups: active || revoked !== 'requester' ? ['agent-users@company.example'] : [],
-              observedAt: new Date().toISOString(),
-            }),
+            Promise.resolve(
+              withRoles({
+                groups: active || revoked !== 'requester' ? ['agent-users@company.example'] : [],
+                observedAt: new Date().toISOString(),
+              }),
+            ),
         },
       };
       const routes = createTaskRoutes(

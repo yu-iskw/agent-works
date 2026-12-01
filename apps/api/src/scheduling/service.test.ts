@@ -1,6 +1,7 @@
 import { scheduleHash } from '@agent-works/domain';
 import { describe, expect, test, vi } from 'vitest';
 
+import { ScheduleDenied } from './authority.js';
 import { createScheduler } from './service.js';
 import { schedulerFixture, suspendFixture } from './test-fixtures.js';
 describe('scheduled task admission and concurrent firing', () => {
@@ -73,6 +74,24 @@ describe('scheduled task admission and concurrent firing', () => {
       expect((await f.store.history('alice')).at(-1)?.kind).toBe('revoked');
     },
   );
+  test('a groups outage fails the due run as groups_snapshot_stale and keeps the schedule', async () => {
+    const f = await schedulerFixture();
+    await f.scheduler.create(f.spec, 'alice');
+    const authority = f.deps.authority;
+    const scheduler = createScheduler({
+      ...f.deps,
+      authority: () => Promise.reject(new ScheduleDenied('groups_snapshot_stale')),
+    });
+    f.clock.advance(60000);
+    await scheduler.tick();
+    expect(await f.store.runs(f.spec.id)).toMatchObject([
+      { status: 'denied', reason: 'groups_snapshot_stale', taskId: null },
+    ]);
+    expect((await f.store.read('alice', f.spec.id))?.state).toBe('active');
+    f.clock.advance(60000);
+    await createScheduler({ ...f.deps, authority }).tick();
+    expect((await f.store.runs(f.spec.id)).at(-1)).toMatchObject({ status: 'accepted' });
+  });
   test.each(['global', 'team', 'skill', 'user', 'agent', 'model'] as const)(
     '%s suspension blocks fire with denial evidence',
     async (scope) => {

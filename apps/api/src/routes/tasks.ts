@@ -1,7 +1,12 @@
 import { IAP_ASSERTION_HEADER, taskApiSchema, terminalStatuses } from '@agent-works/domain';
 import { decide } from '@agent-works/policy';
 
-import { rolesAt } from '../auth/directory.js';
+import {
+  GroupsUnavailable,
+  groupsSnapshotStale,
+  readInBackground,
+  rolesAt,
+} from '../auth/directory.js';
 import {
   AuthorizationDenied,
   Unauthenticated,
@@ -18,6 +23,7 @@ import { noopTelemetry } from '../telemetry/instrument.js';
 import { instrumentTaskRoutes } from './tasks-telemetry.js';
 
 import type { ApprovalsDeps } from './approvals.js';
+import type { AppRole } from '../auth/directory.js';
 import type { Caller, VerifyAssertion } from '../auth/iap.js';
 import type { ApiReply, Route } from '../http.js';
 import type { AskDeps } from './ask.js';
@@ -73,39 +79,39 @@ export function createTaskRoutes(
   dispatch?: DispatchPort,
 ): TaskRoutes {
   const telemetry = authorization?.telemetry ?? noopTelemetry;
-  if (authorization?.approvals !== undefined)
+  const approvals = authorization?.approvals;
+  if (authorization !== undefined && approvals !== undefined)
     registry.configureApprovals?.({
-      store: authorization.approvals.store,
+      store: approvals.store,
       ledger,
       now: authorization.now,
-      reauthorize: async (request, prior) => {
+      reauthorize: async (request, prior, signal) => {
         const skill = registry.get(request.skillId);
-        const refreshed =
-          skill === undefined
-            ? undefined
-            : await authorize(prior.caller, request, skill, authorization);
         if (skill === undefined) throw new Unavailable('authorization');
-        if (refreshed === undefined) throw new AuthorizationDenied();
         const approvalId = request.input?.approvalId;
         const approval =
-          typeof approvalId === 'string'
-            ? await authorization.approvals?.store.read(approvalId)
-            : undefined;
+          typeof approvalId === 'string' ? await approvals.store.read(approvalId) : undefined;
+        const approver = approval?.approverSub ?? null;
+        // An approval re-check has no caller waiting: one retry window covers both group reads,
+        // then the action is denied for stale groups.
+        const read = await readInBackground(
+          async () => {
+            const [refreshed, roles] = await Promise.all([
+              authorize(prior.caller, request, skill, authorization),
+              approver === null ? ([] as readonly AppRole[]) : approvals.rolesFor(approver),
+            ]);
+            return { refreshed, roles };
+          },
+          { signal },
+        );
+        if (read === groupsSnapshotStale) throw new AuthorizationDenied(groupsSnapshotStale);
+        const { refreshed, roles } = read;
+        if (refreshed === undefined) throw new AuthorizationDenied();
         if (approval === undefined || approval.requestedBySub !== prior.caller.sub)
           throw new Unavailable('approval');
         const task = await ledger.read(prior.caller.sub, approval.taskId);
         if (task === undefined || terminalStatuses.includes(task.status))
           throw new Unavailable('task');
-        const approver = approval.approverSub;
-        const roles =
-          approver === null
-            ? []
-            : authorization.approvals?.rolesFor !== undefined
-              ? await authorization.approvals.rolesFor(approver)
-              : rolesAt(
-                  await authorization.wire!.groups({ sub: approver, assertion: '' } as Caller),
-                  authorization.now().getTime(),
-                );
         const input = await authorization.wire?.policyInput?.(prior.caller, refreshed.context, {
           request,
           manifest: skill.manifest,
@@ -220,7 +226,8 @@ async function authorize(
     });
     if (decision.effect !== 'allow') return undefined;
     return { caller, context, decision };
-  } catch {
+  } catch (error) {
+    if (error instanceof GroupsUnavailable) throw error;
     return undefined;
   }
 }

@@ -7,6 +7,7 @@ import { Unauthenticated, Unavailable } from '../auth/iap.js';
 import { createMemoryLedgerPort } from '../ports/memory/ledger-port.js';
 import { RetrievalError } from '../retrieval/drive-port.js';
 import { ContextMismatch } from '../retrieval/search.js';
+import { withRoles } from '../testing/directory.js';
 
 import { createAskRoute } from './ask.js';
 
@@ -90,7 +91,8 @@ function wired(patch: Partial<Wire> = {}) {
   const wire: Wire = {
     search: { search },
     ledger,
-    groups: () => Promise.resolve({ groups: ['agent-users@company.example'], observedAt: at }),
+    groups: () =>
+      Promise.resolve(withRoles({ groups: ['agent-users@company.example'], observedAt: at })),
     policyInput: () => Promise.resolve({ facts: allowedFacts }),
     ...patch,
   };
@@ -279,7 +281,7 @@ describe('ask route, wired', () => {
   it('403 denied without the Employee role, before search or submit', async () => {
     const decide = vi.spyOn(policy, 'decide');
     const { route, audit, search, submit, runner } = wired({
-      groups: () => Promise.resolve({ groups: [], observedAt: at }),
+      groups: () => Promise.resolve(withRoles({ groups: [], observedAt: at })),
     });
     expect(await route(ask)).toEqual({ status: 403, body: { error: 'denied' } });
     const decision = decide.mock.results[0].value as PolicyDecision;
@@ -315,7 +317,8 @@ describe('ask route, wired', () => {
       wire: {
         search: { search: () => Promise.resolve([]) },
         ledger: first.ledger,
-        groups: () => Promise.resolve({ groups: ['agent-users@company.example'], observedAt: at }),
+        groups: () =>
+          Promise.resolve(withRoles({ groups: ['agent-users@company.example'], observedAt: at })),
       },
     });
     expect(await route(post({ requestId, question: 'another question' }))).toEqual({

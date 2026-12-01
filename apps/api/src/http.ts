@@ -1,3 +1,5 @@
+import { GroupsUnavailable } from './auth/directory.js';
+
 import type {
   IncomingHttpHeaders,
   IncomingMessage,
@@ -68,13 +70,28 @@ async function handle(
     const payload = typeof reply.body === 'string' ? reply.body : JSON.stringify(reply.body);
     const type = typeof reply.body === 'string' ? textPlain : jsonType;
     send(response, reply.status, payload, type);
-  } catch {
-    if (!response.headersSent) send(response, 500, 'error', textPlain);
+  } catch (error) {
+    if (response.headersSent) return;
+    if (error instanceof GroupsUnavailable) sendGroupsUnavailable(response, error);
+    else send(response, 500, 'error', textPlain);
   }
 }
 
-function send(response: ServerResponse, status: number, body: string, type: string): void {
-  response.writeHead(status, { 'content-type': type });
+/** ADR 0009: a request that needs roles gets 503 and a `Retry-After` while groups are stale. */
+export function sendGroupsUnavailable(response: ServerResponse, error: GroupsUnavailable): void {
+  send(response, 503, JSON.stringify({ error: 'unavailable' }), jsonType, {
+    'retry-after': String(error.retryAfterSeconds),
+  });
+}
+
+function send(
+  response: ServerResponse,
+  status: number,
+  body: string,
+  type: string,
+  headers: Readonly<Record<string, string>> = {},
+): void {
+  response.writeHead(status, { ...headers, 'content-type': type });
   response.end(body);
 }
 

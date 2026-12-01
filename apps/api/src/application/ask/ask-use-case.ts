@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { RunnerError } from '@agent-works/agent-runtime/port';
 import { auditEventSchema, canonicalPayloadSha256 } from '@agent-works/domain';
 
-import { rolesAt } from '../../auth/directory.js';
+import { GroupsUnavailable, rolesAt } from '../../auth/directory.js';
 import { LedgerConflict } from '../../ports/ledger-port.js';
 import { RetrievalError } from '../../retrieval/drive-port.js';
 import { ContextMismatch, askPolicy, contextFor } from '../../retrieval/search.js';
@@ -181,7 +181,8 @@ async function authorize(wire: AskWire, caller: Caller, now: Date) {
         },
       },
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof GroupsUnavailable) throw error;
     return { context: undefined, input: { facts: { authenticated_actor: caller.sub.length > 0 } } };
   }
 }

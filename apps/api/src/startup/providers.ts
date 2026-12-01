@@ -7,6 +7,7 @@ type ProviderName =
   | 'identity'
   | 'model'
   | 'source-storage'
+  | 'directory'
   | 'authority-persistence'
   | 'oauth-credentials'
   | 'required-config'
@@ -100,6 +101,13 @@ function fromUrls(
   return { name, status: 'real', detail: list };
 }
 
+/** Workspace groups are real by construction; the http directory is judged by its URL. */
+function directory(env: Env, devStack: boolean): ProviderReport {
+  if (env.DIRECTORY_PROVIDER === 'cloud_identity')
+    return { name: 'directory', status: 'real', detail: 'DIRECTORY_PROVIDER' };
+  return fromUrls('directory', ['DIRECTORY_URL'], env, devStack);
+}
+
 function persistence(env: Env): ProviderReport {
   const name = 'authority-persistence';
   const url = parse(env.DATABASE_URL);
@@ -186,7 +194,8 @@ export function classifyProviders(env: Env): readonly ProviderReport[] {
   return [
     fromUrls('identity', ['IAP_JWKS_URL'], env, devStack),
     fromUrls('model', ['LLM_URL'], env, devStack),
-    fromUrls('source-storage', ['DRIVE_URL', 'DIRECTORY_URL'], env, devStack),
+    fromUrls('source-storage', ['DRIVE_URL'], env, devStack),
+    directory(env, devStack),
     persistence(env),
     oauth(env, devStack),
     requiredConfig(env),

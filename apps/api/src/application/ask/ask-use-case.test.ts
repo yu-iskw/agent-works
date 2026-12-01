@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createMemoryAuditLog } from '../../audit/write.js';
 import { createMemoryLedgerPort } from '../../ports/memory/ledger-port.js';
+import { withRoles } from '../../testing/directory.js';
 
 import { ask } from './ask-use-case.js';
 
@@ -50,7 +51,8 @@ function wire(patch: Partial<AskWire> = {}): AskWire {
   return {
     search: { search: () => Promise.resolve([]) },
     ledger: createMemoryLedgerPort(() => new Date(at)),
-    groups: () => Promise.resolve({ groups: ['agent-users@company.example'], observedAt: at }),
+    groups: () =>
+      Promise.resolve(withRoles({ groups: ['agent-users@company.example'], observedAt: at })),
     policyInput: () => Promise.resolve({ facts: allowedFacts }),
     ...patch,
   };
@@ -98,7 +100,7 @@ describe('ask use case', () => {
       policy,
       wire: wire({
         search: { search },
-        groups: () => Promise.resolve({ groups: [], observedAt: at }),
+        groups: () => Promise.resolve(withRoles({ groups: [], observedAt: at })),
       }),
     });
     expect(await ask(all, alice, request)).toEqual({ kind: 'denied' });

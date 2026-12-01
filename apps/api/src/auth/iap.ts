@@ -8,7 +8,10 @@ export type Caller = Brand<
   {
     readonly sub: string;
     readonly assertion: string;
-    /** Present only when the verified claims carry a string email; display use only. */
+    /**
+     * Present only when the verified claims carry a string email. With Workspace groups it is the
+     * key that roles are read by (via the principals table), so it is never taken from elsewhere.
+     */
     readonly email?: string;
   },
   'VerifiedCaller'
@@ -44,8 +47,9 @@ export class Unavailable extends Error {
 }
 
 export class AuthorizationDenied extends Error {
-  constructor() {
-    super('authorization denied');
+  /** `reason` names why, when the denial is not a plain policy decision. */
+  constructor(readonly reason?: string) {
+    super(reason === undefined ? 'authorization denied' : `authorization denied: ${reason}`);
     this.name = 'AuthorizationDenied';
   }
 }

@@ -61,11 +61,16 @@ async function world() {
     audience: 'agent-works-dev',
   });
   const ledger = memory.createMemorySuspensionLedger();
+  const groups = directory.createHttpGroupReader({
+    baseUrl: trustedUrl,
+    roleGroups: directory.localRoleGroups,
+  });
+  const now = () => new Date();
   const deps = {
     verify,
     ledger,
-    rolesFor: directory.createRoleResolver({ baseUrl: trustedUrl }),
-    now: () => new Date(),
+    rolesFor: async (sub: string) => directory.rolesAt(await groups(sub), now().getTime()),
+    now,
   };
   const api = createServer(
     http.createListener({ ...read.adminReadRoutes(deps), ...change.adminChangeRoutes(deps) }),

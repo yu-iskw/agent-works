@@ -1,6 +1,7 @@
 import { IAP_ASSERTION_HEADER } from '@agent-works/domain';
 import * as z from 'zod';
 
+import { GroupsUnavailable } from '../auth/directory.js';
 import { Unauthenticated } from '../auth/iap.js';
 import { headerValue } from '../http.js';
 import { OpsDenied } from '../ops-dashboard/types.js';
@@ -40,6 +41,7 @@ function guarded(
       const principal = { ...(await deps.authority(caller.sub)), subject: caller.sub };
       return { status: 200, body: await operation(principal, parseBody(request.body)) };
     } catch (error) {
+      if (error instanceof GroupsUnavailable) throw error;
       if (error instanceof Unauthenticated)
         return { status: 401, body: { error: 'unauthenticated' } };
       if (error instanceof OpsDenied) return { status: 403, body: { error: 'forbidden_scope' } };

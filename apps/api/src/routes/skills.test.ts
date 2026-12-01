@@ -6,6 +6,7 @@ import { createMemoryTaskPorts } from '../ports/memory/task-ports.js';
 import { createIncidentSkill } from '../skills/incident.js';
 import { createSkillRegistry } from '../skills/registry.js';
 import { createTaskDispatcher } from '../skills/task-dispatcher.js';
+import { withRoles } from '../testing/directory.js';
 import { taskAuthorization } from '../testing/task-authorization.js';
 
 import { createSkillsListRoute } from './skills-list.js';
@@ -179,7 +180,7 @@ describe('registered skills', () => {
       ...taskAuthorization,
       wire: {
         ...taskAuthorization.wire,
-        groups: () => Promise.resolve({ groups, observedAt: new Date().toISOString() }),
+        groups: () => Promise.resolve(withRoles({ groups, observedAt: new Date().toISOString() })),
       },
     });
     const append = vi.spyOn(ledger, 'append');

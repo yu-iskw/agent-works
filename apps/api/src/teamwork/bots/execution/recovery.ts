@@ -1,6 +1,6 @@
 import { BOT_RUN_ACTIVE, BOT_RUN_TERMINAL, BOT_STEP_OPEN } from '@agent-works/domain';
 
-import { recheck } from './recheck.js';
+import { recheck, withEntitlement } from './recheck.js';
 import {
   admissionRequest,
   approvalsFor,
@@ -39,21 +39,26 @@ export function createBotRecovery(
     const before = await loadRun(deps.sql, taskId);
     if (!before || BOT_RUN_TERMINAL.has(before.status)) return;
     const lapsed = swept && !(await readmit(before));
-    await deps.sql.begin(async (tx) => {
-      const run = await loadRun(tx, taskId, true);
-      if (!run || BOT_RUN_TERMINAL.has(run.status)) return;
-      const steps = await stepsFor(tx, taskId);
-      const denial = lapsed ? 'admission_expired' : await recheck(options, run);
-      const approvalExpired = (await approvalsFor(tx, taskId)).some(
-        (a) => a.state === 'pending' && a.expires_at <= deps.now(),
-      );
-      if (approvalExpired || (denial && denial !== 'cancel_requested'))
-        await deny(tx, run, steps, denial);
-      const external = steps.find((s) => s.status === 'waiting_external' || s.status === 'running');
-      if (external) await queueStep(deps, tx, taskId, external.step_id);
-      else if (run.status === 'running') await execution.advance(tx, run);
-      else if (run.status === 'cancel_requested') await execution.finishCancel(tx, run);
-    });
+    // A directory outage is waited out between transactions, never while one holds row locks.
+    await withEntitlement(options, (entitled) =>
+      deps.sql.begin(async (tx) => {
+        const run = await loadRun(tx, taskId, true);
+        if (!run || BOT_RUN_TERMINAL.has(run.status)) return;
+        const steps = await stepsFor(tx, taskId);
+        const denial = lapsed ? 'admission_expired' : await recheck(options, run, entitled);
+        const approvalExpired = (await approvalsFor(tx, taskId)).some(
+          (a) => a.state === 'pending' && a.expires_at <= deps.now(),
+        );
+        if (approvalExpired || (denial && denial !== 'cancel_requested'))
+          await deny(tx, run, steps, denial);
+        const external = steps.find(
+          (s) => s.status === 'waiting_external' || s.status === 'running',
+        );
+        if (external) await queueStep(deps, tx, taskId, external.step_id);
+        else if (run.status === 'running') await execution.advance(tx, run);
+        else if (run.status === 'cancel_requested') await execution.finishCancel(tx, run);
+      }),
+    );
     const run = await loadRun(deps.sql, taskId);
     if (run) {
       if (BOT_RUN_TERMINAL.has(run.status)) await execution.release(run);

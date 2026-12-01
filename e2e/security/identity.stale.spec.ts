@@ -43,15 +43,45 @@ test.afterAll(async () => {
   await closeDirectory?.();
 });
 
-function rolesAt(nowMs?: number): Promise<readonly string[]> {
+/** What aw-api's directory port answers for bob: roles, or a retryable outage (ADR 0009). */
+type Answer =
+  | { readonly roles: readonly string[] }
+  | { readonly unavailable: true; readonly retryAfterSeconds: number };
+
+function isAnswer(value: unknown): value is Answer {
+  if (typeof value !== 'object' || value === null) return false;
+  if ('roles' in value)
+    return Array.isArray(value.roles) && value.roles.every((role) => typeof role === 'string');
+  return (
+    'unavailable' in value &&
+    value.unavailable === true &&
+    'retryAfterSeconds' in value &&
+    typeof value.retryAfterSeconds === 'number'
+  );
+}
+
+function rolesAt(nowMs?: number): Promise<Answer> {
   const clock = nowMs === undefined ? '' : `now: () => ${nowMs},`;
   const script = `
-    import { createRoleResolver } from './apps/api/src/auth/directory.ts';
-    const roles = await createRoleResolver({
+    import {
+      GroupsUnavailable,
+      createHttpGroupReader,
+      localRoleGroups,
+    } from './apps/api/src/auth/directory.ts';
+    const read = createHttpGroupReader({
       baseUrl: ${JSON.stringify(directoryUrl)},
+      roleGroups: localRoleGroups,
       ${clock}
-    })('bob');
-    process.stdout.write(JSON.stringify(roles));
+    });
+    let answer;
+    try {
+      // The reader itself refuses a snapshot older than 60 s at its clock.
+      answer = { roles: (await read('bob')).roles };
+    } catch (error) {
+      if (!(error instanceof GroupsUnavailable)) throw error;
+      answer = { unavailable: true, retryAfterSeconds: error.retryAfterSeconds };
+    }
+    process.stdout.write(JSON.stringify(answer));
   `;
   return new Promise((resolve, reject) => {
     const child = spawn(
@@ -75,8 +105,8 @@ function rolesAt(nowMs?: number): Promise<readonly string[]> {
         return;
       }
       const parsed: unknown = JSON.parse(stdout);
-      if (!Array.isArray(parsed) || !parsed.every((role) => typeof role === 'string')) {
-        reject(new Error('role resolver returned an unexpected value'));
+      if (!isAnswer(parsed)) {
+        reject(new Error('directory port returned an unexpected value'));
         return;
       }
       resolve(parsed);
@@ -91,13 +121,16 @@ test('sec.stale-groups', async ({ page }) => {
   expect(body).toEqual(snapshot);
 
   const rolesAtObservation = await rolesAt(seededObservedMs);
-  expect(rolesAtObservation).toEqual(['Employee']);
+  expect(rolesAtObservation).toEqual({ roles: ['Employee'] });
 
+  // A stale snapshot fails closed: no roles, only a retryable outage (aw-api answers 503).
+  // 1 s is the stale-snapshot hint; a broken read would hint 3 s, so this pins the stale path.
+  const stale = { unavailable: true, retryAfterSeconds: 1 };
   const rolesOneDayLater = await rolesAt(seededObservedMs + oneDayMs);
-  expect(rolesOneDayLater).toEqual([]);
+  expect(rolesOneDayLater).toEqual(stale);
 
   const rolesNow = await rolesAt();
-  expect(rolesNow).toEqual([]);
+  expect(rolesNow).toEqual(stale);
 
   await page.evaluate(
     (evidence) => {

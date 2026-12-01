@@ -41,6 +41,8 @@ export type IncidentApprovalDeps = {
   readonly reauthorize: (
     request: TaskSubmit,
     authorized: AuthorizedCaller,
+    /** Aborts when the delivery is cancelled or hits its deadline; retries stop with it. */
+    signal?: AbortSignal,
   ) => Promise<{ facts: PolicyFacts; approverAuthorized: (sub: string) => boolean }>;
 };
 
@@ -239,7 +241,7 @@ export function createIncidentSkill(
           if (typeof approvalId !== 'string' || deps === undefined)
             throw new Error('approval required');
           await bounded(deps.store.savePayload(approvalId, payload), signal);
-          const binding = await bounded(deps.reauthorize(request, authorized), signal);
+          const binding = await bounded(deps.reauthorize(request, authorized, signal), signal);
           signal.throwIfAborted();
           const broker = brokerFor(
             input,

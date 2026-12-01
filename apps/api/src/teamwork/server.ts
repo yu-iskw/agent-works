@@ -2,7 +2,9 @@
 // member allowlist, source allowlist and model budget. `node apps/api/dist/teamwork/server.js`
 import { createServer } from 'node:http';
 
+import { createCloudIdentityGroups } from '../auth/cloud-identity-groups.js';
 import { createIapVerifier } from '../auth/iap.js';
+import { readDirectoryConfig } from '../config.js';
 import { openDatabase } from '../db.js';
 import { readLimited } from '../http.js';
 
@@ -16,7 +18,21 @@ const runtime = await createTeamworkRuntime({
   config,
   env: process.env,
   verify: createIapVerifier(config.assertion),
+  directory: workspaceDirectory(),
 });
+
+/**
+ * ADR 0009: with DIRECTORY_PROVIDER=cloud_identity, a member must stay on this segment's allowlist
+ * and also hold the Employee role from Workspace groups. The org-wide group never widens a segment.
+ */
+function workspaceDirectory() {
+  if (process.env.DIRECTORY_PROVIDER !== 'cloud_identity') return undefined;
+  const membership = createCloudIdentityGroups(readDirectoryConfig(process.env));
+  return {
+    isMember: async (email: string) =>
+      config.members.has(email) && (await membership(email)).roles.includes('Employee'),
+  };
+}
 
 const maxBodyBytes = 262_144;
 

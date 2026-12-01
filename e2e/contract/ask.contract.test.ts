@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import * as z from 'zod';
 
 import { createMemoryLedgerPort } from '../../apps/api/src/ports/memory/ledger-port.js';
+import { withRoles } from '../../apps/api/src/testing/directory.js';
 import { startStack } from '../../apps/api/src/testing/stack.js';
 import { taskAuthorization } from '../../apps/api/src/testing/task-authorization.js';
 import { RunnerError } from '../../packages/agent-runtime/src/index.js';
@@ -150,7 +151,9 @@ async function lostAckStack(outcome: 'answered' | 'runner_failed') {
     wire: {
       ledger,
       groups: () =>
-        Promise.resolve({ groups: ['agent-users@company.example'], observedAt: recoveredAt }),
+        Promise.resolve(
+          withRoles({ groups: ['agent-users@company.example'], observedAt: recoveredAt }),
+        ),
       policyInput: taskAuthorization.wire.policyInput,
       search: {
         search: () =>
