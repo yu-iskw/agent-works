@@ -32,7 +32,7 @@ run "offline_foundations" {
     error_message = "Only bootstrap owns org-policy guards."
   }
   assert {
-    condition     = alltrue([for binding in values(module.secrets.iam_bindings) : binding.role == "roles/secretmanager.secretAccessor" && binding.member == "serviceAccount:${local.sa.tool_broker}"]) && toset(keys(module.secrets.secret_ids)) == toset(["oauth-client-secret", "drive-worker-token"])
+    condition     = alltrue([for binding in values(module.secrets.iam_bindings) : binding.role == "roles/secretmanager.secretAccessor" && binding.member == "serviceAccount:${local.sa.tool_broker}"]) && toset(keys(module.secrets.secret_ids)) == toset(["oauth-client-secret", "drive-worker-token", "google-oauth-client-id", "google-oauth-client-secret"])
     error_message = "Only broker secrets and accessor grants by default."
   }
   assert {

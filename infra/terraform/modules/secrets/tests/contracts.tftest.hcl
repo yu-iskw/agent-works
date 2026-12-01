@@ -14,6 +14,16 @@ run "approved_interface" {
     error_message = "No version-writer grant by default."
   }
 }
+run "automatic_replication" {
+  command = plan
+  variables {
+    secrets = { "google-oauth-client-secret" = { accessor_emails = ["aw-tool-broker@aw-test-project.iam.gserviceaccount.com"], replication = "automatic" } }
+  }
+  assert {
+    condition     = length(google_secret_manager_secret.container["google-oauth-client-secret"].replication[0].auto) == 1 && length(google_secret_manager_secret.container["google-oauth-client-secret"].replication[0].user_managed) == 0
+    error_message = "automatic replication must use the auto block."
+  }
+}
 run "reject_invalid_principal" {
   command = plan
   variables {

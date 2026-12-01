@@ -2,7 +2,6 @@
 Terraform used the selected providers to generate the following execution
 plan. Resource actions are indicated with the following symbols:
   + create
-  - destroy
 
 Terraform will perform the following actions:
 
@@ -13,65 +12,6 @@ Terraform will perform the following actions:
       + id                 = (known after apply)
       + project            = "<sandbox-project>"
       + service            = "cloudidentity.googleapis.com"
-    }
-
-  # module.secrets.google_secret_manager_secret.container["google-oauth-client-id"] will be destroyed
-  # (because key ["google-oauth-client-id"] is not in for_each map)
-  - resource "google_secret_manager_secret" "container" {
-      - annotations           = {} -> null
-      - create_time           = "2026-11-05T03:16:59.968076Z" -> null
-      - deletion_policy       = "DELETE" -> null
-      - deletion_protection   = false -> null
-      - effective_annotations = {} -> null
-      - effective_labels      = {
-          - "goog-terraform-provisioned" = "true"
-        } -> null
-      - id                    = "projects/<sandbox-project>/secrets/google-oauth-client-id" -> null
-      - labels                = {} -> null
-      - name                  = "projects/950499514451/secrets/google-oauth-client-id" -> null
-      - project               = "<sandbox-project>" -> null
-      - secret_id             = "google-oauth-client-id" -> null
-      - terraform_labels      = {
-          - "goog-terraform-provisioned" = "true"
-        } -> null
-      - version_aliases       = {} -> null
-        # (3 unchanged attributes hidden)
-
-      - replication {
-          - user_managed {
-              - replicas {
-                  - location = "asia-northeast1" -> null
-                }
-            }
-        }
-    }
-
-  # module.secrets.google_secret_manager_secret.container["google-oauth-client-secret"] will be destroyed
-  # (because key ["google-oauth-client-secret"] is not in for_each map)
-  - resource "google_secret_manager_secret" "container" {
-      - annotations           = {} -> null
-      - create_time           = "2026-10-28T01:08:22.116007Z" -> null
-      - deletion_policy       = "DELETE" -> null
-      - deletion_protection   = false -> null
-      - effective_annotations = {} -> null
-      - effective_labels      = {
-          - "goog-terraform-provisioned" = "true"
-        } -> null
-      - id                    = "projects/<sandbox-project>/secrets/google-oauth-client-secret" -> null
-      - labels                = {} -> null
-      - name                  = "projects/950499514451/secrets/google-oauth-client-secret" -> null
-      - project               = "<sandbox-project>" -> null
-      - secret_id             = "google-oauth-client-secret" -> null
-      - terraform_labels      = {
-          - "goog-terraform-provisioned" = "true"
-        } -> null
-      - version_aliases       = {} -> null
-        # (3 unchanged attributes hidden)
-
-      - replication {
-          - auto {
-            }
-        }
     }
 
   # module.secrets.google_secret_manager_secret.container["oauth-client-secret"] will be created
@@ -101,28 +41,6 @@ Terraform will perform the following actions:
         }
     }
 
-  # module.secrets.google_secret_manager_secret_iam_member.grant["google-oauth-client-id/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"] will be destroyed
-  # (because key ["google-oauth-client-id/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"] is not in for_each map)
-  - resource "google_secret_manager_secret_iam_member" "grant" {
-      - etag      = "BwZf4xSmv/E=" -> null
-      - id        = "projects/<sandbox-project>/secrets/google-oauth-client-id/roles/secretmanager.secretAccessor/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" -> null
-      - member    = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" -> null
-      - project   = "<sandbox-project>" -> null
-      - role      = "roles/secretmanager.secretAccessor" -> null
-      - secret_id = "projects/<sandbox-project>/secrets/google-oauth-client-id" -> null
-    }
-
-  # module.secrets.google_secret_manager_secret_iam_member.grant["google-oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"] will be destroyed
-  # (because key ["google-oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"] is not in for_each map)
-  - resource "google_secret_manager_secret_iam_member" "grant" {
-      - etag      = "BwZf4xSmWho=" -> null
-      - id        = "projects/<sandbox-project>/secrets/google-oauth-client-secret/roles/secretmanager.secretAccessor/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" -> null
-      - member    = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" -> null
-      - project   = "<sandbox-project>" -> null
-      - role      = "roles/secretmanager.secretAccessor" -> null
-      - secret_id = "projects/<sandbox-project>/secrets/google-oauth-client-secret" -> null
-    }
-
   # module.secrets.google_secret_manager_secret_iam_member.grant["oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"] will be created
   + resource "google_secret_manager_secret_iam_member" "grant" {
       + etag      = (known after apply)
@@ -133,7 +51,7 @@ Terraform will perform the following actions:
       + secret_id = "oauth-client-secret"
     }
 
-Plan: 3 to add, 0 to change, 4 to destroy.
+Plan: 3 to add, 0 to change, 0 to destroy.
 
 Changes to Outputs:
   ~ enabled_apis     = [
@@ -144,20 +62,10 @@ Changes to Outputs:
         # (16 unchanged elements hidden)
     ]
   ~ iam_bindings     = {
-      - "google-oauth-client-id/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"     = {
-          - member = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
-          - role   = "roles/secretmanager.secretAccessor"
-          - scope  = "google-oauth-client-id"
-        }
-      - "google-oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" = {
-          - member = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
-          - role   = "roles/secretmanager.secretAccessor"
-          - scope  = "google-oauth-client-secret"
-        }
       + "oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"        = {
           + member = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
           + role   = "roles/secretmanager.secretAccessor"
           + scope  = "oauth-client-secret"
         }
-        # (13 unchanged attributes hidden)
+        # (15 unchanged attributes hidden)
     }

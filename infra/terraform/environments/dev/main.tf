@@ -63,6 +63,9 @@ module "secrets" {
   secrets = {
     "oauth-client-secret" = { accessor_emails = [local.sa.tool_broker] }
     "drive-worker-token"  = { accessor_emails = [local.sa.tool_broker] }
+    # Legacy secrets, kept declared so their OAuth values are not destroyed.
+    "google-oauth-client-id"     = { accessor_emails = [local.sa.tool_broker] }
+    "google-oauth-client-secret" = { accessor_emails = [local.sa.tool_broker], replication = "automatic" }
   }
   depends_on = [module.baseline]
 }
