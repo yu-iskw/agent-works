@@ -31,14 +31,14 @@ const futureSkewMs = 30_000;
 const httpTimeoutMs = 2_000;
 const retryMarginMs = 1_000;
 
+// Plain fields, not parameter properties: e2e loads this file with Node's type stripping.
 /** The directory could not give a fresh answer; the caller may retry after `retryAfterSeconds`. */
 export class GroupsUnavailable extends Error {
-  constructor(
-    readonly retryAfterSeconds: number,
-    options?: ErrorOptions,
-  ) {
+  readonly retryAfterSeconds: number;
+  constructor(retryAfterSeconds: number, options?: ErrorOptions) {
     super('groups snapshot unavailable', options);
     this.name = 'GroupsUnavailable';
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
