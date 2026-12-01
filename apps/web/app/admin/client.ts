@@ -5,11 +5,17 @@ import {
   suspensionSnapshotSchema,
 } from '@agent-works/domain';
 
+import { apiTimeoutMs, retryAfter } from '../retry-after.js';
+
 import type { WebAppOptions } from '../web-app.js';
 import type { IncomingMessage } from 'node:http';
 
 export class AdminServiceError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    /** aw-api's retry hint, passed on to the browser (ADR 0009). */
+    readonly headers: Readonly<Record<string, string>> = {},
+  ) {
     super('Admin service request failed');
     this.name = 'AdminServiceError';
   }
@@ -25,10 +31,10 @@ export function adminClient(options: WebAppOptions, request: IncomingMessage) {
         ...(typeof assertion === 'string' ? { [IAP_ASSERTION_HEADER]: assertion } : {}),
       },
       ...(command === undefined ? {} : { body: JSON.stringify(command) }),
-      signal: AbortSignal.timeout(2000),
+      signal: AbortSignal.timeout(apiTimeoutMs),
       redirect: 'error',
     });
-    if (!response.ok) throw new AdminServiceError(response.status);
+    if (!response.ok) throw new AdminServiceError(response.status, retryAfter(response));
     return (await response.json()) as unknown;
   }
   return {

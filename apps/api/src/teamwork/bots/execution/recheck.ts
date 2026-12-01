@@ -60,10 +60,9 @@ export async function entitlement(
     const read = () => assertEntitled(options.deps, member);
     if (!retry) await read();
     else if (
-      (await readInBackground(
-        read,
-        (error) => error instanceof GatewayDenied && error.retryable,
-      )) === groupsSnapshotStale
+      (await readInBackground(read, {
+        retryable: (error) => error instanceof GatewayDenied && error.retryable,
+      })) === groupsSnapshotStale
     )
       return groupsSnapshotStale;
   } catch (error) {

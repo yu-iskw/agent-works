@@ -256,3 +256,24 @@ test('a stale groups 503 passes Retry-After to the browser; other failures add n
     await close(server);
   }
 });
+
+test('waits out a slow aw-api answer, such as an on-the-spot groups refresh', async () => {
+  // Like real fetch, the stub rejects when the handler's timeout signal fires first.
+  const delayed: typeof fetch = (_input, init) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => resolve(Response.json(task)), 3_000);
+      init?.signal?.addEventListener('abort', () => {
+        clearTimeout(timer);
+        reject(new Error('aborted'));
+      });
+    });
+  const { server, url } = await open(delayed);
+  try {
+    const response = await fetch(`${url}/tasks/task-1`, {
+      headers: { [IAP_ASSERTION_HEADER]: 'signed-user-a' },
+    });
+    expect(response.status).toBe(200);
+  } finally {
+    await close(server);
+  }
+}, 10_000);

@@ -42,7 +42,7 @@ Check these causes in order. Each check is read-only.
 1. **API disabled.** In the project, check that `cloudidentity.googleapis.com` is enabled. `infra/terraform/environments/dev/main.tf` enables it for dev.
 2. **Admin role removed.** Check in the Admin console that the aw-api service account still holds the **Groups Reader** admin role. A Workspace admin assigns this role by hand, outside Terraform.
 3. **Group renamed or deleted.** Check that the addresses in `DIRECTORY_USERS_GROUP`, `DIRECTORY_REVIEWERS_GROUP` and `DIRECTORY_ADMINS_GROUP` still exist. A failed `groups:lookup` for any one of them fails the whole refresh.
-4. **Unreadable nested group.** A nested group that returns 403 or 404 grants no roles, and aw-api logs `groups_nested_unreadable` with `jsonPayload.component="directory"`. The refresh still succeeds for everyone else. Only a failure on one of the three role groups fails the whole refresh.
+4. **Unreadable nested group.** A nested group that returns 403 or 404 grants no roles, and aw-api logs `groups_nested_unreadable` with `jsonPayload.component="directory"`. The log-based metric `aw-api-groups-nested-unreadable` counts these skips. The refresh still succeeds for everyone else. Only a failure on one of the three role groups fails the whole refresh.
 5. **Quota or a Google incident.** Google publishes no request quota for the Cloud Identity API. Read it on the project's quota page in the Cloud console, and check the Google Cloud status page.
 
 ## Restore service

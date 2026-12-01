@@ -1,9 +1,27 @@
+locals {
+  directory_logs = "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"${var.service_name}\" AND jsonPayload.component=\"directory\""
+}
+
 # ADR 0009: aw-api logs `groups_refresh_failed` each time a Cloud Identity groups refresh fails.
 resource "google_logging_metric" "groups_refresh_failed" {
   project     = var.project_id
   name        = "${var.service_name}-groups-refresh-failed"
   description = "${var.service_name} could not refresh its Cloud Identity groups snapshot (ADR 0009)."
-  filter      = "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"${var.service_name}\" AND jsonPayload.component=\"directory\" AND jsonPayload.event=\"groups_refresh_failed\""
+  filter      = "${local.directory_logs} AND jsonPayload.event=\"groups_refresh_failed\""
+  metric_descriptor {
+    metric_kind = "DELTA"
+    value_type  = "INT64"
+    unit        = "1"
+  }
+}
+
+# A nested group aw-api may not read grants no roles and is skipped, not an outage, so this
+# count is for review only and no alert condition reads it.
+resource "google_logging_metric" "groups_nested_unreadable" {
+  project     = var.project_id
+  name        = "${var.service_name}-groups-nested-unreadable"
+  description = "Nested groups ${var.service_name} skipped because it may not read them (ADR 0009)."
+  filter      = "${local.directory_logs} AND jsonPayload.event=\"groups_nested_unreadable\""
   metric_descriptor {
     metric_kind = "DELTA"
     value_type  = "INT64"

@@ -73,23 +73,46 @@ export const groupsSnapshotStale = 'groups_snapshot_stale' as const;
 /**
  * Runs `read` for a check with no caller waiting. A retryable failure is retried after each
  * delay; when the last attempt also fails, returns `groups_snapshot_stale` instead of throwing.
+ * When `signal` aborts (the job was cancelled or hit its deadline), it stops at once with the
+ * signal's reason: no further attempt runs and the pause in between ends.
  */
 export async function readInBackground<T>(
   read: () => Promise<T>,
-  retryable: (error: unknown) => boolean = (error) => error instanceof GroupsUnavailable,
+  options: {
+    readonly retryable?: (error: unknown) => boolean;
+    readonly signal?: AbortSignal;
+  } = {},
 ): Promise<T | typeof groupsSnapshotStale> {
+  const retryable = options.retryable ?? ((error) => error instanceof GroupsUnavailable);
   for (const delayMs of [...backgroundRetryDelaysMs, undefined]) {
+    options.signal?.throwIfAborted();
     try {
       return await read();
     } catch (error) {
       if (!retryable(error)) throw error;
     }
-    if (delayMs !== undefined) await new Promise((resolve) => setTimeout(resolve, delayMs));
+    if (delayMs !== undefined) await pause(delayMs, options.signal);
   }
   console.error(
     JSON.stringify({ level: 'error', component: 'directory', event: groupsSnapshotStale }),
   );
   return groupsSnapshotStale;
+}
+
+/** Waits `ms` unless `signal` aborts first, including while the last read was still running. */
+function pause(ms: number, signal: AbortSignal | undefined): Promise<void> {
+  return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
+    const abort = () => {
+      clearTimeout(timer);
+      reject(signal?.reason as Error);
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', abort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', abort, { once: true });
+  });
 }
 
 const snapshotSchema = z.strictObject({

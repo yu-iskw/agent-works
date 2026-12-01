@@ -1,7 +1,7 @@
 import { IAP_ASSERTION_HEADER, taskSchema } from '@agent-works/domain';
 import { z } from 'zod';
 
-import { retryAfter } from '../retry-after.js';
+import { apiTimeoutMs, retryAfter } from '../retry-after.js';
 
 import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http';
 
@@ -75,7 +75,7 @@ async function handle(
     },
     cache: 'no-store',
     redirect: 'manual',
-    signal: AbortSignal.timeout(2500),
+    signal: AbortSignal.timeout(apiTimeoutMs),
   });
   const denial = denials.get(upstream.status);
   if (denial !== undefined) {

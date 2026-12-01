@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { IAP_ASSERTION_HEADER, oauthApiSchema } from '@agent-works/domain';
 
 import { renderDocument } from '../html.js';
+import { UpstreamUnavailable, apiTimeoutMs, retryAfter } from '../retry-after.js';
 
 import ConnectionsPage from './page.js';
 
@@ -34,9 +35,13 @@ export function createConnectionsApp(options: Options, fallback: RequestListener
       fallback(request, response);
       return;
     }
-    void handle(options, sessions, { request, response, url }).catch(() => {
+    void handle(options, sessions, { request, response, url }).catch((error: unknown) => {
       if (!response.headersSent) {
-        response.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
+        const stale = error instanceof UpstreamUnavailable;
+        response.writeHead(stale ? 503 : 502, {
+          ...(stale ? error.headers : {}),
+          'content-type': 'text/plain; charset=utf-8',
+        });
         response.end('The connection service is unavailable.');
       }
     });
@@ -218,9 +223,15 @@ async function callApi(options: Options, request: IncomingMessage, method: strin
         ...(typeof assertion === 'string' ? { [IAP_ASSERTION_HEADER]: assertion } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(apiTimeoutMs),
     },
   );
+  // On the page load, aw-api's retry hint goes to the browser as 503 (ADR 0009). Connect,
+  // callback and disconnect keep their rendered "try again" pages.
+  if (method === 'GET' && 'retry-after' in retryAfter(response)) {
+    await response.body?.cancel();
+    throw new UpstreamUnavailable(response);
+  }
   if (!response.ok) return undefined;
   const payload: unknown = await response.json();
   const parsed = oauthApiSchema.safeParse(payload);
@@ -247,7 +258,10 @@ async function renderPage(
   status = 200,
 ): Promise<void> {
   const { request, response } = exchange;
-  const result = await callApi(options, request, 'GET').catch(() => undefined);
+  const result = await callApi(options, request, 'GET').catch((error: unknown) => {
+    if (error instanceof UpstreamUnavailable) throw error;
+    return undefined;
+  });
   if (result?.kind !== 'connections') {
     sendPage(
       response,

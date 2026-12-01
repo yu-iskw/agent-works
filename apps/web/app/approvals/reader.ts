@@ -1,6 +1,6 @@
 import { IAP_ASSERTION_HEADER, approvalApiSchema } from '@agent-works/domain';
 
-import { UpstreamUnavailable } from '../retry-after.js';
+import { UpstreamUnavailable, apiTimeoutMs } from '../retry-after.js';
 
 import type { ApprovalApi } from '@agent-works/domain';
 import type { IncomingMessage } from 'node:http';
@@ -18,7 +18,7 @@ export function createApprovalReader(options: {
       {
         method: 'GET',
         headers: typeof assertion === 'string' ? { [IAP_ASSERTION_HEADER]: assertion } : {},
-        signal: AbortSignal.timeout(1500),
+        signal: AbortSignal.timeout(apiTimeoutMs),
       },
     );
     if (response.status === 404) return undefined;

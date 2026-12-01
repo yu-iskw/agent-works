@@ -23,6 +23,7 @@ import { noopTelemetry } from '../telemetry/instrument.js';
 import { instrumentTaskRoutes } from './tasks-telemetry.js';
 
 import type { ApprovalsDeps } from './approvals.js';
+import type { AppRole } from '../auth/directory.js';
 import type { Caller, VerifyAssertion } from '../auth/iap.js';
 import type { ApiReply, Route } from '../http.js';
 import type { AskDeps } from './ask.js';
@@ -84,7 +85,7 @@ export function createTaskRoutes(
       store: approvals.store,
       ledger,
       now: authorization.now,
-      reauthorize: async (request, prior) => {
+      reauthorize: async (request, prior, signal) => {
         const skill = registry.get(request.skillId);
         if (skill === undefined) throw new Unavailable('authorization');
         const approvalId = request.input?.approvalId;
@@ -93,10 +94,16 @@ export function createTaskRoutes(
         const approver = approval?.approverSub ?? null;
         // An approval re-check has no caller waiting: one retry window covers both group reads,
         // then the action is denied for stale groups.
-        const read = await readInBackground(async () => ({
-          refreshed: await authorize(prior.caller, request, skill, authorization),
-          roles: approver === null ? [] : await approvals.rolesFor(approver),
-        }));
+        const read = await readInBackground(
+          async () => {
+            const [refreshed, roles] = await Promise.all([
+              authorize(prior.caller, request, skill, authorization),
+              approver === null ? ([] as readonly AppRole[]) : approvals.rolesFor(approver),
+            ]);
+            return { refreshed, roles };
+          },
+          { signal },
+        );
         if (read === groupsSnapshotStale) throw new AuthorizationDenied(groupsSnapshotStale);
         const { refreshed, roles } = read;
         if (refreshed === undefined) throw new AuthorizationDenied();

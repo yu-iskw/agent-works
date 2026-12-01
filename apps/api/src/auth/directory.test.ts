@@ -207,6 +207,42 @@ describe('readInBackground', () => {
     expect(read).toHaveBeenCalledTimes(2);
   });
 
+  it('stops waiting and retrying as soon as its job is aborted', async () => {
+    vi.useFakeTimers();
+    const read = vi.fn(() => Promise.reject(new GroupsUnavailable(6)));
+    const job = new AbortController();
+    const result = readInBackground(read, { signal: job.signal }).catch(
+      (reason: unknown) => reason,
+    );
+    await vi.advanceTimersByTimeAsync(5_000);
+    job.abort(new Error('delivery deadline'));
+    await expect(result).resolves.toMatchObject({ message: 'delivery deadline' });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not pause when its job was aborted while a read was running', async () => {
+    vi.useFakeTimers();
+    const job = new AbortController();
+    const read = vi.fn(() => {
+      job.abort(new Error('cancelled mid-read'));
+      return Promise.reject(new GroupsUnavailable(6));
+    });
+    const result = readInBackground(read, { signal: job.signal }).catch(
+      (reason: unknown) => reason,
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    await expect(result).resolves.toMatchObject({ message: 'cancelled mid-read' });
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs no attempt when its job was already aborted', async () => {
+    const read = vi.fn(() => Promise.resolve('roles'));
+    const signal = AbortSignal.abort(new Error('cancelled'));
+    await expect(readInBackground(read, { signal })).rejects.toThrow('cancelled');
+    expect(read).not.toHaveBeenCalled();
+  });
+
   it('never retries an error that is not a groups outage', async () => {
     const read = vi.fn(() => Promise.reject(new Error('bug')));
     await expect(readInBackground(read)).rejects.toThrow('bug');

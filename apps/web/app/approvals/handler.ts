@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { IAP_ASSERTION_HEADER, approvalApiSchema, approvalSchema } from '@agent-works/domain';
 
 import { renderDocument } from '../html.js';
-import { UpstreamUnavailable, retryAfter } from '../retry-after.js';
+import { UpstreamUnavailable, apiTimeoutMs, retryAfter } from '../retry-after.js';
 
 import Page from './page.js';
 import { createApprovalReader } from './reader.js';
@@ -147,7 +147,7 @@ function postDecision(
         ...(typeof assertion === 'string' ? { [IAP_ASSERTION_HEADER]: assertion } : {}),
       },
       body: JSON.stringify(command),
-      signal: AbortSignal.timeout(1500),
+      signal: AbortSignal.timeout(apiTimeoutMs),
     },
   );
 }

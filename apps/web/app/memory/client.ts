@@ -10,7 +10,18 @@ const consentResponse = z.object({
   tenantEnabled: z.boolean(),
 });
 const listResponse = z.object({ items: z.array(memoryItemSchema) });
-export function memoryClient(options: WebAppOptions, request: IncomingMessage) {
+/** A failed aw-api call; the handler reads aw-api's retry hint from `response` (ADR 0009). */
+export class MemoryServiceError extends Error {
+  constructor(readonly response: Response) {
+    super('memory unavailable');
+    this.name = 'MemoryServiceError';
+  }
+}
+/**
+ * Self-contained on purpose (production-dependencies.test.ts): shared web modules stay out, so
+ * the caller passes the aw-api budget in.
+ */
+export function memoryClient(options: WebAppOptions, request: IncomingMessage, timeoutMs: number) {
   const assertion = request.headers['x-goog-iap-jwt-assertion'];
   async function call(path: string, body?: unknown): Promise<unknown> {
     const response = await (options.fetch ?? fetch)(new URL(path, options.apiUrl), {
@@ -21,9 +32,9 @@ export function memoryClient(options: WebAppOptions, request: IncomingMessage) {
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       redirect: 'error',
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!response.ok) throw new Error('memory unavailable');
+    if (!response.ok) throw new MemoryServiceError(response);
     return (await response.json()) as unknown;
   }
   return {

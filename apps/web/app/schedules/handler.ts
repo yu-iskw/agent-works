@@ -13,6 +13,7 @@ export function createSchedulesHandler(options: WebAppOptions): RequestListener 
           response,
           error instanceof ScheduleServiceError ? error.status : 503,
           'Schedules are unavailable. Reload before retrying.',
+          error instanceof ScheduleServiceError ? error.headers : {},
         );
     });
   };
@@ -78,8 +79,14 @@ async function mutate(
   await client.create(spec);
   send(response, 200, schedulesPage(await client.list(), token, 'Schedule created.'));
 }
-function send(response: ServerResponse, status: number, body: string): void {
+function send(
+  response: ServerResponse,
+  status: number,
+  body: string,
+  headers: Readonly<Record<string, string>> = {},
+): void {
   response.writeHead(status, {
+    ...headers,
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'no-store',
     'content-security-policy': "default-src 'none'; form-action 'self'; frame-ancestors 'none'",
