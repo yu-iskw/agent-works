@@ -110,13 +110,20 @@ describe('readApiFetch', () => {
   });
 
   it('attaches a service token everywhere else', async () => {
-    const load = vi.fn<typeof fetch>((input) =>
-      Promise.resolve(
-        href(input).startsWith('http://metadata.google.internal')
-          ? new Response(idToken(Date.now() / 1000 + 3600))
-          : new Response('{}'),
-      ),
-    );
+    const load = vi.fn<typeof fetch>((input) => {
+      const url = href(input);
+      let isMetadataHost = false;
+      try {
+        const parsed = new URL(url);
+        isMetadataHost =
+          parsed.protocol === 'http:' && parsed.hostname === 'metadata.google.internal';
+      } catch {
+        isMetadataHost = false;
+      }
+      return Promise.resolve(
+        isMetadataHost ? new Response(idToken(Date.now() / 1000 + 3600)) : new Response('{}'),
+      );
+    });
     await readApiFetch({ API_AUDIENCE: apiUrl }, apiUrl, load)(new URL('/v1/ask', apiUrl));
     expect(sent(load, 1).get('authorization')).toMatch(/^Bearer /);
   });
