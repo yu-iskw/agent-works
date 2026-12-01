@@ -1,12 +1,13 @@
-ERROR: (gcloud.tasks.queues.list) There was a problem refreshing your current auth tokens: Reauthentication failed. cannot prompt during non-interactive execution.
-Please run:
-
-  $ gcloud auth login
-
-to obtain new credentials.
-
-If you have already logged in with a different account, run:
-
-  $ gcloud config set account ACCOUNT
-
-to select an already authenticated account to use.
+ERROR: (gcloud.tasks.queues.list) PERMISSION_DENIED: Cloud Tasks API has not been used in project <sandbox-project> before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/cloudtasks.googleapis.com/overview?project=<sandbox-project> then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as yu.ishikawa@<org-domain> which is the active account specified by the [core/account] property.
+Cloud Tasks API has not been used in project <sandbox-project> before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/cloudtasks.googleapis.com/overview?project=<sandbox-project> then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.
+Google developers console API activation
+https://console.developers.google.com/apis/api/cloudtasks.googleapis.com/overview?project=<sandbox-project>
+- '@type': type.googleapis.com/google.rpc.ErrorInfo
+  domain: googleapis.com
+  metadata:
+    activationUrl: https://console.developers.google.com/apis/api/cloudtasks.googleapis.com/overview?project=<sandbox-project>
+    consumer: projects/<sandbox-project>
+    containerInfo: <sandbox-project>
+    service: cloudtasks.googleapis.com
+    serviceTitle: Cloud Tasks API
+  reason: SERVICE_DISABLED

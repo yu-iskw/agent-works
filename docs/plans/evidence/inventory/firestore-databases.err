@@ -1,12 +1,2 @@
-ERROR: (gcloud.firestore.databases.list) There was a problem refreshing your current auth tokens: Reauthentication failed. cannot prompt during non-interactive execution.
-Please run:
-
-  $ gcloud auth login
-
-to obtain new credentials.
-
-If you have already logged in with a different account, run:
-
-  $ gcloud config set account ACCOUNT
-
-to select an already authenticated account to use.
+API [firestore.googleapis.com] not enabled on project [<sandbox-project>]. Would 
+you like to enable and retry (this will take a few minutes)? (y/N)?  

@@ -1,22 +1,245 @@
-project-describe rc=1 gcloud projects describe <sandbox-project> --format=json 
-enabled-apis rc=1 gcloud services list --enabled --project=<sandbox-project> --format=json 
-project-iam-policy rc=1 gcloud projects get-iam-policy <sandbox-project> --format=json 
-service-accounts rc=1 gcloud iam service-accounts list --project=<sandbox-project> --format=json 
-run-services rc=1 gcloud run services list --project=<sandbox-project> --format=json 
-run-jobs rc=1 gcloud run jobs list --project=<sandbox-project> --format=json 
-iap-oauth-brands rc=1 gcloud iap oauth-brands list --project=<sandbox-project> --format=json 
-artifact-repos rc=1 gcloud artifacts repositories list --project=<sandbox-project> --format=json 
-sql-instances rc=1 gcloud sql instances list --project=<sandbox-project> --format=json 
-firestore-databases rc=1 gcloud firestore databases list --project=<sandbox-project> --format=json 
-secrets-list rc=1 gcloud secrets list --project=<sandbox-project> --format=json 
-wif-pools rc=1 gcloud iam workload-identity-pools list --location=global --project=<sandbox-project> --format=json 
-buckets rc=1 gcloud storage buckets list --project=<sandbox-project> --format=json 
-bq-datasets rc=1 bq ls --project_id=<sandbox-project> --format=json 
-workflows rc=1 gcloud workflows list --project=<sandbox-project> --format=json 
-scheduler-jobs rc=1 gcloud scheduler jobs list --location=asia-northeast1 --project=<sandbox-project> --format=json 
-tasks-queues rc=1 gcloud tasks queues list --location=asia-northeast1 --project=<sandbox-project> --format=json 
-kms-keyrings rc=1 gcloud kms keyrings list --location=asia-northeast1 --project=<sandbox-project> --format=json 
-networks rc=1 gcloud compute networks list --project=<sandbox-project> --format=json 
-subnets rc=1 gcloud compute networks subnets list --project=<sandbox-project> --format=json 
-vpc-access-connectors rc=1 gcloud compute networks vpc-access connectors list --region=asia-northeast1 --project=<sandbox-project> --format=json 
-tfstate-bucket-ls rc=1 gcloud storage ls -r gs://<sandbox-project>-tfstate/ --project=<sandbox-project> 
+project-describe rc=0 gcloud projects describe <sandbox-project> --format=json
+enabled-apis rc=0 gcloud services list --enabled --project=<sandbox-project> --format=json
+project-iam-policy rc=0 gcloud projects get-iam-policy <sandbox-project> --format=json
+service-accounts rc=0 gcloud iam service-accounts list --project=<sandbox-project> --format=json
+run-services rc=0 gcloud run services list --project=<sandbox-project> --format=json
+run-jobs rc=0 gcloud run jobs list --project=<sandbox-project> --format=json
+iap-oauth-brands rc=0 gcloud iap oauth-brands list --project=<sandbox-project> --format=json
+artifact-repos rc=0 gcloud artifacts repositories list --project=<sandbox-project> --format=json
+sql-instances rc=0 gcloud sql instances list --project=<sandbox-project> --format=json
+firestore-databases rc=130 skipped: API not enabled; gcloud offered to enable (a write); refused and aborted the prompt
+secrets-list rc=0 gcloud secrets list --project=<sandbox-project> --format=json --quiet
+wif-pools rc=0 gcloud iam workload-identity-pools list --location=global --project=<sandbox-project> --format=json --quiet
+buckets rc=1 gcloud storage buckets list --project=<sandbox-project> --format=json --quiet
+bq-datasets rc=0 bq ls --project_id=<sandbox-project> --format=json --headless
+workflows rc=0 gcloud workflows list --project=<sandbox-project> --format=json --quiet
+scheduler-jobs rc=0 gcloud scheduler jobs list --location=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+tasks-queues rc=1 gcloud tasks queues list --location=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+kms-keyrings rc=0 gcloud kms keyrings list --location=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+networks rc=0 gcloud compute networks list --project=<sandbox-project> --format=json --quiet
+subnets rc=0 gcloud compute networks subnets list --project=<sandbox-project> --format=json --quiet
+vpc-access-connectors rc=0 gcloud compute networks vpc-access connectors list --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-describe-agw-custom-mcp-dev rc=0 gcloud run services describe agw-custom-mcp-dev --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-revisions-agw-custom-mcp-dev rc=0 gcloud run revisions list --service=agw-custom-mcp-dev --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-describe-agw-fx-mcp-dev rc=0 gcloud run services describe agw-fx-mcp-dev --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-revisions-agw-fx-mcp-dev rc=0 gcloud run revisions list --service=agw-fx-mcp-dev --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-describe-agw-gw-internal-dev rc=0 gcloud run services describe agw-gw-internal-dev --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-revisions-agw-gw-internal-dev rc=0 gcloud run revisions list --service=agw-gw-internal-dev --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-describe-agw-gw-mgmt-dev rc=0 gcloud run services describe agw-gw-mgmt-dev --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-revisions-agw-gw-mgmt-dev rc=0 gcloud run revisions list --service=agw-gw-mgmt-dev --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-describe-agw-gw-public-dev rc=0 gcloud run services describe agw-gw-public-dev --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-revisions-agw-gw-public-dev rc=0 gcloud run revisions list --service=agw-gw-public-dev --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-describe-agw2-gateway rc=0 gcloud run services describe agw2-gateway --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-revisions-agw2-gateway rc=0 gcloud run revisions list --service=agw2-gateway --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-describe-agw2-management-api rc=0 gcloud run services describe agw2-management-api --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-revisions-agw2-management-api rc=0 gcloud run revisions list --service=agw2-management-api --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-describe-jev rc=0 gcloud run services describe jev --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-revisions-jev rc=0 gcloud run revisions list --service=jev --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-describe-mcp-routing-poc-broker rc=0 gcloud run services describe mcp-routing-poc-broker --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-revisions-mcp-routing-poc-broker rc=0 gcloud run revisions list --service=mcp-routing-poc-broker --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-describe-mcp-routing-poc-router rc=0 gcloud run services describe mcp-routing-poc-router --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-revisions-mcp-routing-poc-router rc=0 gcloud run revisions list --service=mcp-routing-poc-router --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-describe-mcp-routing-poc-server-1 rc=0 gcloud run services describe mcp-routing-poc-server-1 --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-revisions-mcp-routing-poc-server-1 rc=0 gcloud run revisions list --service=mcp-routing-poc-server-1 --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-describe-mcp-routing-poc-server-2 rc=0 gcloud run services describe mcp-routing-poc-server-2 --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+run-revisions-mcp-routing-poc-server-2 rc=0 gcloud run revisions list --service=mcp-routing-poc-server-2 --region=asia-northeast1 --project=<sandbox-project> --format=json --quiet
+iap-oauth-clients-950499514451 rc=0 gcloud iap oauth-clients list projects/950499514451/brands/950499514451 --project=<sandbox-project> --format=json --quiet
+secret-describe-agw-fx-mcp-sample-secret-dev rc=0 gcloud secrets describe agw-fx-mcp-sample-secret-dev --project=<sandbox-project> --format=json --quiet
+secret-describe-agw2-alloydb-postgres-password rc=0 gcloud secrets describe agw2-alloydb-postgres-password --project=<sandbox-project> --format=json --quiet
+secret-describe-agw2-gateway-cookie-keys rc=0 gcloud secrets describe agw2-gateway-cookie-keys --project=<sandbox-project> --format=json --quiet
+secret-describe-agw2-gateway-jwks rc=0 gcloud secrets describe agw2-gateway-jwks --project=<sandbox-project> --format=json --quiet
+secret-describe-agw2-proxy-check-client-secrets rc=0 gcloud secrets describe agw2-proxy-check-client-secrets --project=<sandbox-project> --format=json --quiet
+secret-describe-cursor-api-key-dev rc=0 gcloud secrets describe cursor-api-key-dev --project=<sandbox-project> --format=json --quiet
+secret-describe-db-password-openmetadata rc=0 gcloud secrets describe db-password-openmetadata --project=<sandbox-project> --format=json --quiet
+secret-describe-drive-worker-token rc=0 gcloud secrets describe drive-worker-token --project=<sandbox-project> --format=json --quiet
+secret-describe-git-token-dev rc=0 gcloud secrets describe git-token-dev --project=<sandbox-project> --format=json --quiet
+secret-describe-google-oauth-client-id rc=0 gcloud secrets describe google-oauth-client-id --project=<sandbox-project> --format=json --quiet
+secret-describe-google-oauth-client-secret rc=0 gcloud secrets describe google-oauth-client-secret --project=<sandbox-project> --format=json --quiet
+secret-describe-mcp-auth-jwt-secret rc=0 gcloud secrets describe mcp-auth-jwt-secret --project=<sandbox-project> --format=json --quiet
+secret-describe-mcp-redis-auth rc=0 gcloud secrets describe mcp-redis-auth --project=<sandbox-project> --format=json --quiet
+secret-describe-mcp-redis-tls-ca rc=0 gcloud secrets describe mcp-redis-tls-ca --project=<sandbox-project> --format=json --quiet
+secret-describe-mcp-storage-data-key-dev rc=0 gcloud secrets describe mcp-storage-data-key-dev --project=<sandbox-project> --format=json --quiet
+secret-describe-openrouter-api-key rc=0 gcloud secrets describe openrouter-api-key --project=<sandbox-project> --format=json --quiet
+secret-describe-test-get-secretmanager-secrets rc=0 gcloud secrets describe test-get-secretmanager-secrets --project=<sandbox-project> --format=json --quiet
+sa-keys-test-dataflow rc=0 gcloud iam service-accounts keys list --iam-account=test-dataflow@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-dataflow rc=0 gcloud iam service-accounts get-iam-policy test-dataflow@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-column-level-encryption-01 rc=0 gcloud iam service-accounts keys list --iam-account=column-level-encryption-01@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-column-level-encryption-01 rc=0 gcloud iam service-accounts get-iam-policy column-level-encryption-01@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-ingestion-bot rc=0 gcloud iam service-accounts keys list --iam-account=ingestion-bot@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-ingestion-bot rc=0 gcloud iam service-accounts get-iam-policy ingestion-bot@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-publisher rc=0 gcloud iam service-accounts keys list --iam-account=publisher@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-publisher rc=0 gcloud iam service-accounts get-iam-policy publisher@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-dbt-runner-in-restricted-layer rc=0 gcloud iam service-accounts keys list --iam-account=dbt-runner-in-restricted-layer@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-dbt-runner-in-restricted-layer rc=0 gcloud iam service-accounts get-iam-policy dbt-runner-in-restricted-layer@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-log-streaming-test-hoge rc=0 gcloud iam service-accounts keys list --iam-account=log-streaming-test-hoge@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-log-streaming-test-hoge rc=0 gcloud iam service-accounts get-iam-policy log-streaming-test-hoge@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-deployer rc=0 gcloud iam service-accounts keys list --iam-account=deployer@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-deployer rc=0 gcloud iam service-accounts get-iam-policy deployer@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-950499514451-compute rc=0 gcloud iam service-accounts keys list --iam-account=950499514451-compute@developer.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-950499514451-compute rc=0 gcloud iam service-accounts get-iam-policy 950499514451-compute@developer.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-column-level-encryption-02 rc=0 gcloud iam service-accounts keys list --iam-account=column-level-encryption-02@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-column-level-encryption-02 rc=0 gcloud iam service-accounts get-iam-policy column-level-encryption-02@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-dbt-artifacts-loader-invoker rc=0 gcloud iam service-accounts keys list --iam-account=dbt-artifacts-loader-invoker@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-dbt-artifacts-loader-invoker rc=0 gcloud iam service-accounts get-iam-policy dbt-artifacts-loader-invoker@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-<sandbox-project> rc=0 gcloud iam service-accounts keys list --iam-account=<sandbox-project>@appspot.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-<sandbox-project> rc=0 gcloud iam service-accounts get-iam-policy <sandbox-project>@appspot.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-firebase-adminsdk-1x3xc rc=0 gcloud iam service-accounts keys list --iam-account=firebase-adminsdk-1x3xc@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-firebase-adminsdk-1x3xc rc=0 gcloud iam service-accounts get-iam-policy firebase-adminsdk-1x3xc@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-dbt-artifacts-loader-cloud-run rc=0 gcloud iam service-accounts keys list --iam-account=dbt-artifacts-loader-cloud-run@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-dbt-artifacts-loader-cloud-run rc=0 gcloud iam service-accounts get-iam-policy dbt-artifacts-loader-cloud-run@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-subscriber rc=0 gcloud iam service-accounts keys list --iam-account=subscriber@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-subscriber rc=0 gcloud iam service-accounts get-iam-policy subscriber@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-openmetadata-module rc=0 gcloud iam service-accounts keys list --iam-account=test-openmetadata-module@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-openmetadata-module rc=0 gcloud iam service-accounts get-iam-policy test-openmetadata-module@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-log-streaming-test-ls-fix rc=0 gcloud iam service-accounts keys list --iam-account=log-streaming-test-ls-fix@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-log-streaming-test-ls-fix rc=0 gcloud iam service-accounts get-iam-policy log-streaming-test-ls-fix@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-get-secretmanager-secrets rc=0 gcloud iam service-accounts keys list --iam-account=test-get-secretmanager-secrets@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-get-secretmanager-secrets rc=0 gcloud iam service-accounts get-iam-policy test-get-secretmanager-secrets@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-github-oidc rc=0 gcloud iam service-accounts keys list --iam-account=test-github-oidc@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-github-oidc rc=0 gcloud iam service-accounts get-iam-policy test-github-oidc@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-dbt-with-vertexai rc=0 gcloud iam service-accounts keys list --iam-account=test-dbt-with-vertexai@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-dbt-with-vertexai rc=0 gcloud iam service-accounts get-iam-policy test-dbt-with-vertexai@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-tmp-dbt rc=0 gcloud iam service-accounts keys list --iam-account=tmp-dbt@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-tmp-dbt rc=0 gcloud iam service-accounts get-iam-policy tmp-dbt@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-jaffle-shop rc=0 gcloud iam service-accounts keys list --iam-account=test-jaffle-shop@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-jaffle-shop rc=0 gcloud iam service-accounts get-iam-policy test-jaffle-shop@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-impersonation rc=0 gcloud iam service-accounts keys list --iam-account=test-impersonation@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-impersonation rc=0 gcloud iam service-accounts get-iam-policy test-impersonation@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-log-streaming-sub rc=0 gcloud iam service-accounts keys list --iam-account=log-streaming-sub@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-log-streaming-sub rc=0 gcloud iam service-accounts get-iam-policy log-streaming-sub@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-github-oidc-delegation2 rc=0 gcloud iam service-accounts keys list --iam-account=test-github-oidc-delegation2@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-github-oidc-delegation2 rc=0 gcloud iam service-accounts get-iam-policy test-github-oidc-delegation2@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-bq-metadata-reader rc=0 gcloud iam service-accounts keys list --iam-account=bq-metadata-reader@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-bq-metadata-reader rc=0 gcloud iam service-accounts get-iam-policy bq-metadata-reader@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-log-streaming-pub rc=0 gcloud iam service-accounts keys list --iam-account=log-streaming-pub@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-log-streaming-pub rc=0 gcloud iam service-accounts get-iam-policy log-streaming-pub@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-github-oidc-delegation1 rc=0 gcloud iam service-accounts keys list --iam-account=test-github-oidc-delegation1@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-github-oidc-delegation1 rc=0 gcloud iam service-accounts get-iam-policy test-github-oidc-delegation1@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-bq-mcp-sa rc=0 gcloud iam service-accounts keys list --iam-account=bq-mcp-sa@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-bq-mcp-sa rc=0 gcloud iam service-accounts get-iam-policy bq-mcp-sa@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-bigquery-impersonation rc=0 gcloud iam service-accounts keys list --iam-account=test-bigquery-impersonation@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-bigquery-impersonation rc=0 gcloud iam service-accounts get-iam-policy test-bigquery-impersonation@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-lsv2-realistic-sa rc=0 gcloud iam service-accounts keys list --iam-account=test-lsv2-realistic-sa@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-lsv2-realistic-sa rc=0 gcloud iam service-accounts get-iam-policy test-lsv2-realistic-sa@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-gcpctx-sub rc=0 gcloud iam service-accounts keys list --iam-account=test-gcpctx-sub@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-gcpctx-sub rc=0 gcloud iam service-accounts get-iam-policy test-gcpctx-sub@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-e2e-v1-beam-ingest-sa rc=0 gcloud iam service-accounts keys list --iam-account=test-e2e-v1-beam-ingest-sa@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-e2e-v1-beam-ingest-sa rc=0 gcloud iam service-accounts get-iam-policy test-e2e-v1-beam-ingest-sa@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw-gw-public-dev rc=0 gcloud iam service-accounts keys list --iam-account=agw-gw-public-dev@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw-gw-public-dev rc=0 gcloud iam service-accounts get-iam-policy agw-gw-public-dev@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-gcpctx-main rc=0 gcloud iam service-accounts keys list --iam-account=test-gcpctx-main@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-gcpctx-main rc=0 gcloud iam service-accounts get-iam-policy test-gcpctx-main@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-remote-agent-sa rc=0 gcloud iam service-accounts keys list --iam-account=remote-agent-sa@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-remote-agent-sa rc=0 gcloud iam service-accounts get-iam-policy remote-agent-sa@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-log-streaming-deployer rc=0 gcloud iam service-accounts keys list --iam-account=log-streaming-deployer@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-log-streaming-deployer rc=0 gcloud iam service-accounts get-iam-policy log-streaming-deployer@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-worker-operator rc=0 gcloud iam service-accounts keys list --iam-account=test-worker-operator@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-worker-operator rc=0 gcloud iam service-accounts get-iam-policy test-worker-operator@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-cur-yu-iskw-cursor-self-hosted rc=0 gcloud iam service-accounts keys list --iam-account=cur-yu-iskw-cursor-self-hosted@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-cur-yu-iskw-cursor-self-hosted rc=0 gcloud iam service-accounts get-iam-policy cur-yu-iskw-cursor-self-hosted@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-test-bq-inspect rc=0 gcloud iam service-accounts keys list --iam-account=test-bq-inspect@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-test-bq-inspect rc=0 gcloud iam service-accounts get-iam-policy test-bq-inspect@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw-gw-internal-dev rc=0 gcloud iam service-accounts keys list --iam-account=agw-gw-internal-dev@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw-gw-internal-dev rc=0 gcloud iam service-accounts get-iam-policy agw-gw-internal-dev@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw-custom-mcp-dev rc=0 gcloud iam service-accounts keys list --iam-account=agw-custom-mcp-dev@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw-custom-mcp-dev rc=0 gcloud iam service-accounts get-iam-policy agw-custom-mcp-dev@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-aw-tf-dev rc=0 gcloud iam service-accounts keys list --iam-account=aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-aw-tf-dev rc=0 gcloud iam service-accounts get-iam-policy aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-routing-poc-broker rc=0 gcloud iam service-accounts keys list --iam-account=mcp-routing-poc-broker@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-routing-poc-broker rc=0 gcloud iam service-accounts get-iam-policy mcp-routing-poc-broker@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-routing-poc-h2-bq-meta rc=0 gcloud iam service-accounts keys list --iam-account=mcp-routing-poc-h2-bq-meta@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-routing-poc-h2-bq-meta rc=0 gcloud iam service-accounts get-iam-policy mcp-routing-poc-h2-bq-meta@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw2-migrate rc=0 gcloud iam service-accounts keys list --iam-account=agw2-migrate@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw2-migrate rc=0 gcloud iam service-accounts get-iam-policy agw2-migrate@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-routing-poc-ar-push rc=0 gcloud iam service-accounts keys list --iam-account=mcp-routing-poc-ar-push@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-routing-poc-ar-push rc=0 gcloud iam service-accounts get-iam-policy mcp-routing-poc-ar-push@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-client rc=0 gcloud iam service-accounts keys list --iam-account=mcp-client@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-client rc=0 gcloud iam service-accounts get-iam-policy mcp-client@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw2-management-api rc=0 gcloud iam service-accounts keys list --iam-account=agw2-management-api@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw2-management-api rc=0 gcloud iam service-accounts get-iam-policy agw2-management-api@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-aw-scheduler rc=0 gcloud iam service-accounts keys list --iam-account=aw-scheduler@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-aw-scheduler rc=0 gcloud iam service-accounts get-iam-policy aw-scheduler@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw2-gateway rc=0 gcloud iam service-accounts keys list --iam-account=agw2-gateway@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw2-gateway rc=0 gcloud iam service-accounts get-iam-policy agw2-gateway@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-aw-workflow rc=0 gcloud iam service-accounts keys list --iam-account=aw-workflow@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-aw-workflow rc=0 gcloud iam service-accounts get-iam-policy aw-workflow@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-aw-api rc=0 gcloud iam service-accounts keys list --iam-account=aw-api@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-aw-api rc=0 gcloud iam service-accounts get-iam-policy aw-api@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-aw-tool-broker rc=0 gcloud iam service-accounts keys list --iam-account=aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-aw-tool-broker rc=0 gcloud iam service-accounts get-iam-policy aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-agent-caller rc=0 gcloud iam service-accounts keys list --iam-account=mcp-agent-caller@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-agent-caller rc=0 gcloud iam service-accounts get-iam-policy mcp-agent-caller@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-aw-tf-plan rc=0 gcloud iam service-accounts keys list --iam-account=aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-aw-tf-plan rc=0 gcloud iam service-accounts get-iam-policy aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-routing-poc-router rc=0 gcloud iam service-accounts keys list --iam-account=mcp-routing-poc-router@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-routing-poc-router rc=0 gcloud iam service-accounts get-iam-policy mcp-routing-poc-router@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw2-proof rc=0 gcloud iam service-accounts keys list --iam-account=agw2-proof@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw2-proof rc=0 gcloud iam service-accounts get-iam-policy agw2-proof@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-aw-web rc=0 gcloud iam service-accounts keys list --iam-account=aw-web@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-aw-web rc=0 gcloud iam service-accounts get-iam-policy aw-web@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-bq-reader rc=0 gcloud iam service-accounts keys list --iam-account=mcp-bq-reader@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-bq-reader rc=0 gcloud iam service-accounts get-iam-policy mcp-bq-reader@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-runtime rc=0 gcloud iam service-accounts keys list --iam-account=mcp-runtime@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-runtime rc=0 gcloud iam service-accounts get-iam-policy mcp-runtime@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw2-proxy-check rc=0 gcloud iam service-accounts keys list --iam-account=agw2-proxy-check@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw2-proxy-check rc=0 gcloud iam service-accounts get-iam-policy agw2-proxy-check@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-dbt-uploader rc=0 gcloud iam service-accounts keys list --iam-account=dbt-uploader@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-dbt-uploader rc=0 gcloud iam service-accounts get-iam-policy dbt-uploader@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw-tf-deployer-dev rc=0 gcloud iam service-accounts keys list --iam-account=agw-tf-deployer-dev@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw-tf-deployer-dev rc=0 gcloud iam service-accounts get-iam-policy agw-tf-deployer-dev@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-secrets rc=0 gcloud iam service-accounts keys list --iam-account=mcp-secrets@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-secrets rc=0 gcloud iam service-accounts get-iam-policy mcp-secrets@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-aw-deployer rc=0 gcloud iam service-accounts keys list --iam-account=aw-deployer@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-aw-deployer rc=0 gcloud iam service-accounts get-iam-policy aw-deployer@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw-fx-a2a-dev rc=0 gcloud iam service-accounts keys list --iam-account=agw-fx-a2a-dev@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw-fx-a2a-dev rc=0 gcloud iam service-accounts get-iam-policy agw-fx-a2a-dev@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-pusher rc=0 gcloud iam service-accounts keys list --iam-account=mcp-pusher@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-pusher rc=0 gcloud iam service-accounts get-iam-policy mcp-pusher@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-routing-poc-h1-bq-meta rc=0 gcloud iam service-accounts keys list --iam-account=mcp-routing-poc-h1-bq-meta@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-routing-poc-h1-bq-meta rc=0 gcloud iam service-accounts get-iam-policy mcp-routing-poc-h1-bq-meta@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw2-db-setup rc=0 gcloud iam service-accounts keys list --iam-account=agw2-db-setup@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw2-db-setup rc=0 gcloud iam service-accounts get-iam-policy agw2-db-setup@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw2-custom-lightdash rc=0 gcloud iam service-accounts keys list --iam-account=agw2-custom-lightdash@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw2-custom-lightdash rc=0 gcloud iam service-accounts get-iam-policy agw2-custom-lightdash@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw-gw-mgmt-dev rc=0 gcloud iam service-accounts keys list --iam-account=agw-gw-mgmt-dev@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw-gw-mgmt-dev rc=0 gcloud iam service-accounts get-iam-policy agw-gw-mgmt-dev@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw-migrate-dev rc=0 gcloud iam service-accounts keys list --iam-account=agw-migrate-dev@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw-migrate-dev rc=0 gcloud iam service-accounts get-iam-policy agw-migrate-dev@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-aw-tf-identity rc=0 gcloud iam service-accounts keys list --iam-account=aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-aw-tf-identity rc=0 gcloud iam service-accounts get-iam-policy aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-deployer rc=0 gcloud iam service-accounts keys list --iam-account=mcp-deployer@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-deployer rc=0 gcloud iam service-accounts get-iam-policy mcp-deployer@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-routing-poc-server1 rc=0 gcloud iam service-accounts keys list --iam-account=mcp-routing-poc-server1@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-routing-poc-server1 rc=0 gcloud iam service-accounts get-iam-policy mcp-routing-poc-server1@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-mcp-routing-poc-server2 rc=0 gcloud iam service-accounts keys list --iam-account=mcp-routing-poc-server2@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-mcp-routing-poc-server2 rc=0 gcloud iam service-accounts get-iam-policy mcp-routing-poc-server2@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-knowledge-catalog-editor rc=0 gcloud iam service-accounts keys list --iam-account=knowledge-catalog-editor@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-knowledge-catalog-editor rc=0 gcloud iam service-accounts get-iam-policy knowledge-catalog-editor@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-agw-fx-mcp-dev rc=0 gcloud iam service-accounts keys list --iam-account=agw-fx-mcp-dev@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-agw-fx-mcp-dev rc=0 gcloud iam service-accounts get-iam-policy agw-fx-mcp-dev@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-sbom-pipeline rc=0 gcloud iam service-accounts keys list --iam-account=sbom-pipeline@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-sbom-pipeline rc=0 gcloud iam service-accounts get-iam-policy sbom-pipeline@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-jev-runtime rc=0 gcloud iam service-accounts keys list --iam-account=jev-runtime@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-jev-runtime rc=0 gcloud iam service-accounts get-iam-policy jev-runtime@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+sa-keys-aw-tf-bootstrap rc=0 gcloud iam service-accounts keys list --iam-account=aw-tf-bootstrap@<sandbox-project>.iam.gserviceaccount.com --managed-by=user --project=<sandbox-project> --format=json --quiet
+sa-iam-aw-tf-bootstrap rc=0 gcloud iam service-accounts get-iam-policy aw-tf-bootstrap@<sandbox-project>.iam.gserviceaccount.com --project=<sandbox-project> --format=json --quiet
+wif-providers-github-oidc-pool rc=0 gcloud iam workload-identity-pools providers list --workload-identity-pool=github-oidc-pool --location=global --project=<sandbox-project> --format=json --quiet
+wif-providers-aw-github rc=0 gcloud iam workload-identity-pools providers list --workload-identity-pool=aw-github --location=global --project=<sandbox-project> --format=json --quiet
+wif-providers-<sandbox-project>.svc.id.goog rc=1 gcloud iam workload-identity-pools providers list --workload-identity-pool=<sandbox-project>.svc.id.goog --location=global --project=<sandbox-project> --format=json --quiet
+ar-images-agent-platform-demo rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/agent-platform-demo --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-agw-containers-dev rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/agw-containers-dev --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-agw2-images rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/agw2-images --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-aw-images rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/aw-images --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-claude-agent-mcp rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/claude-agent-mcp --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-cloud-run-source-deploy rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/cloud-run-source-deploy --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-dataflow-template rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/dataflow-template --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-e2e-v1-beam rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/e2e-v1-beam --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-log-streaming rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/log-streaming --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-mcp-routing-poc rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/mcp-routing-poc --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-remote-functions rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/remote-functions --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-sbom-verify rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/sbom-verify --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-test-yu-dataflow-flex-templates rc=0 gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/<sandbox-project>/test-yu-dataflow-flex-templates --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-ollama-runtime rc=0 gcloud artifacts docker images list asia-southeast1-docker.pkg.dev/<sandbox-project>/ollama-runtime --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-gcr.io rc=0 gcloud artifacts docker images list us-docker.pkg.dev/<sandbox-project>/gcr.io --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-cloud-run-source-deploy rc=0 gcloud artifacts docker images list us-central1-docker.pkg.dev/<sandbox-project>/cloud-run-source-deploy --include-tags --project=<sandbox-project> --format=json --quiet
+ar-images-cursor-workers rc=0 gcloud artifacts docker images list us-central1-docker.pkg.dev/<sandbox-project>/cursor-workers --include-tags --project=<sandbox-project> --format=json --quiet

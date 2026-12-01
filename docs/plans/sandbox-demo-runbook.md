@@ -4,7 +4,7 @@ Status: PLAN ONLY. Nothing here has been applied, deployed or pushed. Date: 2026
 
 **Goal.** Show every user-facing capability of agent-works that can honestly be shown in `<sandbox-project>`, and say plainly what cannot.
 
-**Evidence status.** Sections marked `STATIC` come from reading the repo. They are not a plan and not an inventory. Sections marked `BLOCKED` have no data, because every GCP call failed (see `docs/plans/evidence/BLOCKED.md`). Statements marked `GUESS` are inference.
+**Evidence status.** Sections marked `STATIC` come from reading the repo. They are not a plan and not an inventory. Section 3 is a read-only inventory taken at 2026-12-02 07:15 JST. Only the Terraform plans (section 4) stay `BLOCKED`, because Yu has not decided how plan may authenticate (see `docs/plans/evidence/BLOCKED.md`). Statements marked `GUESS` are inference.
 
 ## 0. Headline
 
@@ -12,7 +12,8 @@ Status: PLAN ONLY. Nothing here has been applied, deployed or pushed. Date: 2026
 2. The demo therefore has two tracks.
    - **Track A, local Compose with real Vertex AI in `<sandbox-project>`.** The only path the repo documents end to end. Drive, Docs and identity are faked.
    - **Track B, infrastructure walkthrough.** Bootstrap, identity/dev and environments/dev, WIF, Artifact Registry, image build. Stop before the aw-api deploy, or state clearly that the production adapters are missing.
-3. Status of the decisions behind this: ADR 0006, 0007 and 0009 are still **Proposed**, though the code for 0009 is merged (#209). All enterprise-production-v1 stage gates G1 to G4 are recorded NO-GO. `docs/evals/README.md` says the eval gate has not passed against real services.
+3. The project (number `950499514451`) already holds most of Track B's bootstrap and identity layer: the `aw-tf-*` and `aw-*` service accounts, WIF pool `aw-github`, `aw-images` (empty), VPC `aw-dev` and `drive-worker-token`. No `aw-web`, `aw-api` or `aw-tool-broker` services exist yet. It is a busy shared sandbox, so every apply must stay narrow (section 3.3).
+4. Status of the decisions behind this: ADR 0006, 0007 and 0009 are still **Proposed**, though the code for 0009 is merged (#209). All enterprise-production-v1 stage gates G1 to G4 are recorded NO-GO. `docs/evals/README.md` says the eval gate has not passed against real services.
 
 ## 1. Prerequisites
 
@@ -24,20 +25,20 @@ Docker with Compose, Node 24.13.0 (`.node-version`), pnpm, `gcloud`, Terraform. 
 
 Nobody else can do these, and no agent may.
 
-1. **Re-authenticate gcloud.** `gcloud auth login`, then `gcloud auth application-default login` and `gcloud auth application-default set-quota-project <sandbox-project>`. User credentials expired (`Reauthentication failed`). Also `gcloud storage ls` crashes locally with `module 'ssl' has no attribute 'PROTOCOL_TLSv1'`, so the gcloud Python needs fixing before any bucket command.
+1. **Keep gcloud authenticated, and fix the local SSL bug.** The inventory ran, so credentials work again. For Track A run `gcloud auth application-default login` and `gcloud auth application-default set-quota-project <sandbox-project>`. `gcloud storage ls` and `buckets list` crash locally with `module 'ssl' has no attribute 'PROTOCOL_TLSv1'`. Fix the gcloud Python before any bucket command. Until then the state bucket's existence is unknown.
 2. **Enable Vertex.** `aiplatform.googleapis.com` must be on, and Yu's ADC identity needs `roles/aiplatform.user` on the project. Track A needs this before any Terraform. Re-probe `gemini-4-hydrogen` on the `global` endpoint right before the demo (ADR 0008, `docs/spikes/agent-platform/model.md`). Fallback model is `gemini-3.8-flash`. Both can be retired on notice.
 3. **Billing and org policy checks.** Confirm an active billing account. Check org constraints that could block SA creation, WIF providers, IAP on `run.app`, or `iam.allowedPolicyMemberDomains`.
-4. **Bootstrap apply** with Yu's own ADC (Owner-level), and review of every saved plan. Remove Yu's Owner binding afterwards, once impersonation works.
+4. **Bootstrap.** The inventory shows the project has **no `roles/owner` binding**. Yu holds `roles/editor`, an unconditioned `roles/resourcemanager.projectIamAdmin` and `roles/serviceusage.serviceUsageAdmin`. The bootstrap resources already appear to exist (section 3.3), so no first-time apply may be needed. If one is, Yu decides whether Editor plus `projectIamAdmin` is enough, and reviews every saved plan. There is no Owner binding to remove afterwards.
 5. **Cloud Identity groups** (Track B, ADR 0009). Create `agent-users-dev`, `agent-reviewers-dev` and `agent-admins-dev`, with reviewers and admins nested in users. Assign the Groups Reader admin role to `aw-api@<sandbox-project>.iam.gserviceaccount.com` by hand. Terraform creates no Workspace objects.
-6. **IAP brand and OAuth client.** One Internal brand per project, and it can't be deleted. It needs the project inside a Workspace org.
-7. **Secret versions.** Terraform creates only the containers `oauth-client-secret` and `drive-worker-token`. Yu adds the values out of band.
+6. **IAP OAuth client.** The brand already exists (`test-oauth-consent`, support `internal-iap-manager@<org-domain>`) and cannot be deleted. There are 0 OAuth clients, and the IAP OAuth Admin API is deprecated, so Yu may need to create the client in the console.
+7. **Secrets.** `drive-worker-token` exists. `oauth-client-secret` is missing, while `google-oauth-client-id` and `google-oauth-client-secret` exist under other names. Yu decides whether to reuse those or let Terraform create `oauth-client-secret`, then adds any values out of band. Also enable `cloudidentity.googleapis.com` (off today, needed for ADR 0009) through the dev root or by hand.
 8. **GitHub environment `dev`**: required reviewer Yu, deploy branch `main`, variables `TF_PROJECT_ID`, `DEPLOY_WIF_PROVIDER`, `DEPLOYER_SA`. For read-only plan CI also `TF_PLAN_WIF_PROVIDER`, `TF_PLAN_SA`, `TF_PROJECT_NUMBER`, `TF_BILLING_ACCOUNT_ID`, `TF_STATE_BUCKET`.
 9. **Decisions that are Yu's alone:** accept or reject ADR 0007 and 0009 (`manage-adr`), the global-stop sign-off (#102), and the operator approval request (`docs/plans/enterprise-production-v1/dep-01/operator-approval.md`).
 10. Domain-wide delegation is NOT used. ADR 0009 rejected it.
 
 ### 1.3 Values still missing (see Open gaps)
 
-`project_number`, Yu's user principal, a real break-glass group, the Workspace domain, `iap_members`, and the two real test users.
+The project number is now known: `950499514451`. Still missing: a real break-glass group, the Workspace domain, `iap_members`, and the two real test users. Yu's user principal is `user:yu.ishikawa@<org-domain>` (seen in the project IAM policy). Confirm it before using it as `operator_member`.
 
 ## 2. Apply order (STATIC, from `infra/terraform/DESIGN.md` section 6 and `docs/runbooks/terraform-bootstrap.md`)
 
@@ -46,7 +47,7 @@ Every apply is human only. Agents may run offline `fmt`, `validate` and `test`.
 | #   | Step                                                       | Executes as                          | Notes                                                                                                                                                         |
 | --- | ---------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0   | Offline checks                                             | anyone                               | `terraform -chdir=infra/terraform fmt -check -recursive`; per root `init -backend=false`, `validate`, `test`; `node --test infra/terraform/evidence.test.mjs` |
-| 1   | Read-only pre-checks                                       | Yu                                   | see section 3                                                                                                                                                 |
+| 1   | Read-only pre-checks                                       | Yu                                   | done, see section 3 (bucket list, Firestore and Cloud Tasks skipped)                                                                                          |
 | 2   | `infra/terraform/bootstrap`                                | Yu's user ADC                        | local state first, then `init -migrate-state` to GCS prefix `bootstrap`, bucket `<sandbox-project>-tfstate`, impersonating `aw-tf-bootstrap`                    |
 | 3   | `infra/terraform/identity/dev`                             | `aw-tf-identity`                     | backend prefix `identity/dev`, bucket and impersonation passed with `-backend-config`                                                                         |
 | 4   | `infra/terraform/environments/dev`, pass 1 (`images = {}`) | `aw-tf-dev`                          | backend prefix `dev`; reads identity state via `data.terraform_remote_state.identity`                                                                         |
@@ -57,7 +58,7 @@ Every apply is human only. Agents may run offline `fmt`, `validate` and `test`.
 | 9   | Deploy Dev                                                 | GitHub Actions                       | `.github/workflows/deploy-dev.yml`; updates two Cloud Run revisions only                                                                                      |
 | 10  | Dev e2e                                                    | operator workstation                 | section 4, capability 11                                                                                                                                      |
 | 11  | Optional flags                                             |                                      | enable the bootstrap flag before the matching dev flag                                                                                                        |
-| 12  | Remove Yu's Owner binding                                  | Yu                                   | after impersonation is confirmed                                                                                                                              |
+| 12  | Review Yu's direct roles (no Owner exists)                 | Yu                                   | decide whether Editor and unconditioned `projectIamAdmin` stay                                                                                                |
 
 **Blocker for steps 8 to 10.** aw-api cannot become ready in `AW_MODE=production` without the real providers. Treat them as stretch. Stop after step 7 for the demo.
 
@@ -69,36 +70,49 @@ Counts are unknown until a plan runs.
 - **identity/dev.** Runtime SAs `aw-deployer`, `aw-web`, `aw-api`, `aw-tool-broker`, `aw-workflow`, `aw-scheduler` (optional `aw-analytics`, `aw-agent`, `aw-worker`). `iam.serviceAccountUser` attach bindings. WIF pool `aw-github` with provider `github`, plus `deployer_wif` and `plan_wif` bindings.
 - **environments/dev.** Project APIs (run, artifactregistry, secretmanager, iap, aiplatform, drive, docs, gmail, calendar-json, cloudidentity). `project_iam` runtime grants. Artifact Registry `aw-images` with immutable tags. Secret containers. With `enable_network` and images: aw-web (IAP on), aw-api and tool-broker (internal ingress only), IAP accessor bindings, directory alert module.
 
-## 3. Read-only inventory (BLOCKED: needs Yu to re-auth gcloud and decide how plan may authenticate)
+## 3. Current state of `<sandbox-project>` (read-only inventory, 2026-12-02 07:15 JST)
 
-No inventory exists. Run these once Yu has logged in. Each uses `--project <sandbox-project>`, and saves its output to `docs/plans/evidence/inventory/<name>.txt` with secret-looking values redacted. None of them writes. Never `secrets versions access`, and no impersonation.
+Source: `docs/plans/evidence/CURRENT-STATE.md` (supervisor summary) and raw outputs in `docs/plans/evidence/inventory/`. Collected from the Mac shell with `describe`, `list` and `get-iam-policy` only. No secret values, no impersonation, no writes. Project number **950499514451**, state ACTIVE, parent folder `875918044768`. I did not re-run any command. Everything below is the supervisor's evidence.
 
-```bash
-P=<sandbox-project>
-gcloud projects describe $P
-gcloud billing projects describe $P
-gcloud org-policies list --project=$P
-gcloud projects get-iam-policy $P --format=json
-gcloud services list --enabled --project=$P
-gcloud run services list --project=$P
-#  per service: gcloud run services describe <name> --region=asia-northeast1 --project=$P
-#               gcloud run revisions list --service=<name> --region=asia-northeast1 --project=$P
-gcloud iam service-accounts list --project=$P
-gcloud iap oauth-brands list --project=$P
-#  per brand:   gcloud iap oauth-clients list <brand-name> --project=$P
-gcloud artifacts repositories list --project=$P
-gcloud artifacts docker images list asia-northeast1-docker.pkg.dev/$P/aw-images
-gcloud sql instances list --project=$P
-gcloud firestore databases list --project=$P
-bq ls --project_id=$P
-gcloud secrets list --project=$P
-#  per secret:  gcloud secrets describe <name> --project=$P
-gcloud iam workload-identity-pools list --location=global --project=$P
-#  per pool:    gcloud iam workload-identity-pools providers list --workload-identity-pool=<pool> --location=global --project=$P
-gcloud storage buckets list --project=$P   # needs the local Python/ssl fix first
-```
+### 3.1 Counts by resource type
 
-Expected on a fresh project (GUESS): no aw-* services, no tf SAs, no state bucket. If `<sandbox-project>-tfstate` already exists, or older `pilot-*` resources exist, stop. D2 renamed `pilot-*` to `aw-*`, and an older state needs a migration review (runbook "Adopting an existing project").
+| Resource             | Finding                                                                                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cloud Run services   | 12, all `asia-northeast1`, none agent-works (`agw-*`, `agw2-*`, `jev`, `mcp-routing-poc-*`). No IAP annotation on any. 3 jobs, all agent-gateway                                                                                                             |
+| Service accounts     | 81. Present: `aw-tf-bootstrap`, `aw-tf-identity`, `aw-tf-dev`, `aw-tf-plan`, `aw-web`, `aw-api`, `aw-tool-broker`, `aw-deployer`, `aw-workflow`, `aw-scheduler`. Absent (optional): `aw-analytics`, `aw-agent`, `aw-worker`. User-managed keys: 0 everywhere |
+| IAP                  | 1 brand (`projects/950499514451/brands/950499514451`, title `test-oauth-consent`, support `internal-iap-manager@<org-domain>`), 0 OAuth clients                                                                                                               |
+| Artifact Registry    | 17 Docker repos. `aw-images` (`asia-northeast1`) exists and holds 0 images                                                                                                                                                                                   |
+| Cloud SQL, Workflows | none                                                                                                                                                                                                                                                         |
+| Firestore            | not listed (API off)                                                                                                                                                                                                                                         |
+| Secret Manager       | 17 secrets, names and metadata only. `drive-worker-token` present. `oauth-client-secret` missing. `google-oauth-client-id` and `google-oauth-client-secret` exist under other names                                                                          |
+| WIF                  | 3 pools. `aw-github` with provider `github`, `github-oidc-pool` with `github-oidc-provider`, and the default `<sandbox-project>.svc.id.goog`                                                                                                                   |
+| Enabled APIs         | 127. Off: `cloudidentity.googleapis.com`, `cloudtasks.googleapis.com`, `firestore.googleapis.com`                                                                                                                                                            |
+| Networking           | VPC `aw-dev` (custom mode) with subnet `aw-dev-direct` (`10.80.0.0/24`, Private Google Access on). 11 networks and 52 subnets overall                                                                                                                        |
+| Other                | 1 Cloud Scheduler job (`agw2-proxy-check-daily`, unrelated), 2 KMS keyrings (no agent-works keyring), 50 BigQuery datasets (unrelated), 1 VPC connector (`mcp-connector`, unrelated)                                                                         |
+
+### 3.2 Inventory exceptions (not collected)
+
+1. `gcloud storage buckets list` crashed locally with `module 'ssl' has no attribute 'PROTOCOL_TLSv1'`, the same local gcloud and Python SSL bug as `storage ls`. It was skipped. **Bucket names are unknown, including whether `<sandbox-project>-tfstate` exists.**
+2. Firestore API is not enabled. The first call offered to enable it, which is a write, so the supervisor aborted. Databases were not listed. This is "skipped", not "empty".
+3. Cloud Tasks API is not enabled. The list call failed. Nothing was enabled.
+4. `providers list` is not supported on the default pool `<sandbox-project>.svc.id.goog`. The two user-managed pools listed fine.
+
+### 3.3 Surprises and collisions versus the Terraform design (STATIC comparison, not a plan)
+
+1. **Bootstrap and identity look already applied.** All required `aw-tf-*` and runtime `aw-*` service accounts exist. WIF pool `aw-github` with provider `github` is live and pinned to `yu-iskw/agent-works`, split into `dev` (deploy workflow on `main` with environment `dev`) and `plan` (plan workflow). Artifact Registry `aw-images`, VPC `aw-dev`, subnet `aw-dev-direct` and the secret `drive-worker-token` exist. A fresh apply against empty state would collide with all of them. Whether remote state tracks them is unknown, because the state bucket could not be listed.
+2. **Pass 2 has not happened.** No `aw-web`, `aw-api` or `aw-tool-broker` services exist, and `aw-images` has 0 images.
+3. **`oauth-client-secret` is missing.** The agent-works module would create that name. `google-oauth-client-id` and `google-oauth-client-secret` exist under different names, so they will not satisfy it.
+4. **IAP brand exists, with 0 OAuth clients.** The brand cannot be deleted. The IAP OAuth Admin API is deprecated (gcloud warning, shutdown March 19, 2026), so creating a client may not work through that API.
+5. **`cloudidentity.googleapis.com` is OFF.** ADR 0009 needs it for the Groups API.
+6. **There is no `roles/owner` on the project.** Yu has `roles/editor`, an unconditioned `roles/resourcemanager.projectIamAdmin`, and `roles/serviceusage.serviceUsageAdmin`. The runbook's earlier Owner assumption was wrong.
+7. **TokenCreator is already granted.** Yu holds it on all four `aw-tf-*` accounts. `group:data-engineering@<org-domain>` also holds it on `aw-tf-identity`, a wider grant than the design's break-glass group. Check whether that is intended.
+8. **`aw-tf-*` IAM matches the design.** `aw-tf-dev` holds `run.admin`, `artifactregistry.admin`, `secretmanager.admin`, `iap.admin`, `workflows.admin`, `cloudscheduler.admin`, `logging.configWriter`, the custom role `aw_tf_network`, and two conditioned `projectIamAdmin` bindings (`approved-runtime-roles-only-1` and `-2`). `aw-tf-identity` holds `serviceAccountAdmin` and `workloadIdentityPoolAdmin`. `aw-tf-plan` holds `viewer`, `iam.securityReviewer` and `secretmanager.viewer`. `aw-api` holds `aiplatform.user`.
+9. **No audit configs are set** (`auditConfigs` empty), consistent with `enable_audit_config` defaulting off.
+10. **This is a busy shared sandbox** (agent-gateway, MCP routing, sbom, dataflow and more). Keep `enable_audit_config` and `enable_default_sa_deprivilege` off unless Yu says otherwise, because both are project-wide. Scope any future apply narrowly.
+
+### 3.4 Effect on the apply order
+
+Steps 2 and 3 of section 2 (bootstrap and identity) probably need no apply. Re-planning them is the first job once plan authentication is decided. Step 4 (dev pass 1) is partly done: network, `aw-images` and `drive-worker-token` exist, and `oauth-client-secret` does not. Build Dev Images (step 7) should be able to authenticate through WIF already. That is inferred from the live provider, not tested.
 
 ## 4. Terraform plans (BLOCKED: needs Yu to decide how plan may authenticate)
 
@@ -114,22 +128,24 @@ terraform plan -out=$HOME/.local/state/orca-runner/agent-works/demo-sandbox/iden
 terraform show -no-color $HOME/.local/state/orca-runner/agent-works/demo-sandbox/identity-dev.tfplan \
   > ../../../../docs/plans/evidence/terraform/identity-dev.plan.txt
 
-cd ../../environments/dev   # needs project_number, state_bucket, images={} in untracked tfvars
+cd ../../environments/dev   # needs project_number=950499514451, state_bucket, images={} in untracked tfvars
 terraform init -backend-config="bucket=<sandbox-project>-tfstate" \
   -backend-config="impersonate_service_account=aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
 terraform plan -out=$HOME/.local/state/orca-runner/agent-works/demo-sandbox/environments-dev.tfplan
 terraform show -no-color ... > docs/plans/evidence/terraform/environments-dev.plan.txt
 ```
 
-The bootstrap root runs as Yu's ADC and has no backend until migrated, so its plan is the only one that needs no impersonation. Its first apply is local-state.
+The bootstrap root runs as Yu's ADC and has no backend until migrated, so its plan is the only one that needs no impersonation. Its state is unknown: the bootstrap resources already exist, but the state bucket could not be listed, so a local-state plan would show them all as creates. Do not read that as real drift.
 
-Before keeping any plan text in git, grep it for sensitive values. Review each plan for destroy or replace actions. If `init` would create a bucket, or the backend does not exist, stop. The identity and dev roots need the bootstrap apply first.
+Before keeping any plan text in git, grep it for sensitive values. Review each plan for destroy or replace actions. If `init` would create a bucket, or the backend does not exist, stop. Given section 3.3, the first plans are likely to show no-ops or updates if state tracks the existing resources, and collisions if it does not. Neither outcome is known. There are no add, change or destroy counts.
 
 ## 5. Risk flags from static analysis (not from a plan)
 
 **Service-account keys.** None. `google_service_account_key` appears nowhere in `infra/terraform`. Impersonation is mandatory by repo rule.
 
-**Owner and Editor.** No grants in code. `modules/project_iam` rejects `roles/owner` and `roles/editor`. Yu's existing Owner is expected for bootstrap only.
+**Owner and Editor.** No grants in code. `modules/project_iam` rejects `roles/owner` and `roles/editor`. Live IAM (section 3.3) shows no Owner binding at all. Yu holds `roles/editor` and an unconditioned `projectIamAdmin`, both outside Terraform. That unconditioned grant is wider than the allowlisted one on `aw-tf-dev`. Flag it for Yu's decision.
+
+**Live IAM matches the design.** `aw-tf-*` bindings, including two conditioned `projectIamAdmin` allowlists on `aw-tf-dev`, are as the code describes. TokenCreator on `aw-tf-identity` also goes to `group:data-engineering@<org-domain>`. Check that against the design's break-glass group.
 
 **Admin-level roles (all need Yu's decision before the first apply).**
 
@@ -192,7 +208,7 @@ Set the project for Track A: `AW_P0_GOOGLE_CLOUD_PROJECT=<sandbox-project>` and 
 The repo has no teardown runbook. Everything below is inference (GUESS).
 
 - **Local.** `pnpm dev:down`, `pnpm p0:down`, `docker compose -f compose.p0.yaml down -v`. `pnpm m1:reset -- --yes-delete-m1-volumes` deletes the call ledger, so run it only after the campaign. There is no UI reset command.
-- **Cloud, only if Track B was applied.** Order: dev root, then identity root, then bootstrap. Flip `deletion_protection` in code and apply before `destroy`. Empty the versioned state bucket by hand before removing it. Bootstrap needs Owner back or the break-glass path. APIs stay enabled. The project is never destroyed.
+- **Cloud, only if Track B was applied.** Order: dev root, then identity root, then bootstrap. Flip `deletion_protection` in code and apply before `destroy`. Empty the versioned state bucket by hand before removing it. Bootstrap teardown has no Owner binding to fall back on (none exists), so it needs Yu's Editor plus `projectIamAdmin` or the break-glass path. Much of the layer is shared project infrastructure that may predate this demo, so do not tear it down without Yu's say. APIs stay enabled. The project is never destroyed.
 - **Verify clean (read-only).** `gcloud run services list`, `gcloud iam service-accounts list`, `gcloud iam workload-identity-pools list --location=global`, all with `--project <sandbox-project>`.
 
 ## 8. Risks
@@ -208,11 +224,11 @@ The repo has no teardown runbook. Everything below is inference (GUESS).
 
 ## 9. Open gaps (questions for Yu)
 
-1. **How do we unblock GCP reads?** Options: (a) Yu runs `gcloud auth login` and the supervisor reruns the inventory; (b) Yu runs section 3 himself and drops the outputs in `docs/plans/evidence/inventory/`; (c) skip the inventory. **Recommended: (a).** It is read-only and uses Yu's own session.
+1. **RESOLVED. GCP reads.** The supervisor ran the inventory at 07:15 JST (section 3). Three items were skipped: bucket list (local SSL bug), Firestore (API off, enabling is a write) and Cloud Tasks (API off). Open follow-up: Is knowing whether `<sandbox-project>-tfstate` exists worth fixing the local gcloud Python? Options: (a) fix it and rerun `buckets list`; (b) Yu runs `gcloud storage buckets list --project <sandbox-project>` from another shell. **Recommended: (b).** It is quick and avoids touching the supervisor's tooling.
 2. **How may `terraform plan` authenticate?** Both roots require impersonating `aw-tf-identity` or `aw-tf-dev`, which is forbidden for this run. Options: (a) Yu runs the plans himself from his terminal with impersonation and shares the saved text; (b) relax the no-impersonation rule for plan only, with `aw-tf-plan` as the identity; (c) use the read-only plan CI (`infra-plan.yml`) after the GitHub variables are set; (d) accept static analysis only. **Recommended: (a) now, (c) later.** (b) needs an explicit rule change from Yu.
 3. **Is the demo local, cloud, or both?** Options: (a) Track A plus a Track B walkthrough with no apply; (b) Track A only; (c) Track A, B and the cloud deploy. **Recommended: (a).** (c) needs real-adapter work that does not exist (section 0).
-4. **Does Yu hold Owner on `<sandbox-project>`, and is bootstrap in scope?** Options: (a) yes, plan bootstrap only and decide on apply later; (b) no bootstrap, Track A only. **Recommended: (a).** It is the only plan that needs no impersonation.
-5. **What is the project number?** Needed for `environments/dev` and the IAP service agent. It is available from the `projects describe` call once unblocked. No guess.
+4. **Is bootstrap still in scope?** Revised from the live IAM. There is no `roles/owner` on the project. Yu has `roles/editor`, an unconditioned `projectIamAdmin` and `serviceUsageAdmin`. The bootstrap and identity resources appear already applied (section 3.3). Options: (a) treat bootstrap and identity as done, and only plan them read-only to confirm no drift; (b) re-apply them under Yu's current roles; (c) skip Track B's cloud layer. **Recommended: (a).** A re-apply would collide with live resources if state is missing, and the state bucket's existence is still unknown. Also ask: who created the existing layer, and may the demo build on it?
+5. **RESOLVED. Project number** is `950499514451` (project describe, 07:15 JST). Use it for `project_number` and the IAP service agent.
 6. **Which values fill `operator_member`, `breakglass_member`, the Workspace domain and the three groups?** `breakglass_member` must be a real group or the binding fails. Options: create dedicated groups; reuse existing ones; stay on Track A so none is needed. **Recommended: stay on Track A until Yu supplies real values.** Placeholders such as `example.invalid` must not reach an apply.
 7. **What goes in `iap_members`, and who are the two real test users?** The cross-user proof needs two distinct real users. ADR 0007 limits dev bindings to the C-06 test-tenant identities. Options: the users group; two named users. **Recommended: the group, once it exists.**
 8. **How do we fill the production-adapter gap (`DATABASE_URL`, `DRIVE_URL`, `LLM_URL`, `OAUTH_URL`)?** Options: (a) leave undeployed and say so; (b) file an issue for real adapters; (c) point aw-api at in-cloud fakes. **Recommended: (a) plus (b).** (c) would be a code change and is out of scope.
@@ -220,3 +236,4 @@ The repo has no teardown runbook. Everything below is inference (GUESS).
 10. **How much of the Vertex budget may the demo spend?** Options: P0 only (up to 150 calls); P0 plus one UI journey; full journeys (up to 600). **Recommended: P0 plus the seeded review (about 8 calls).**
 11. **Terraform version. RESOLVED, no action for Yu.** The supervisor's offline validate ran on the Mac's v1.16.5, which satisfies the pin `>=1.16.5,<1.17.0`. The `v1.14.0` came from the Claude sandbox binary.
 12. **Is the Groups, Secret and GitHub setup (sections 1.2 items 5 to 8) wanted for this demo?** Options: only if Track B proceeds past step 7. **Recommended: defer.**
+13. **What to do about the shared-project collisions?** `oauth-client-secret` is missing while `google-oauth-client-*` exist, the IAP brand has 0 clients, `cloudidentity.googleapis.com` is off, and `data-engineering@<org-domain>` holds TokenCreator on `aw-tf-identity`. Options: (a) let Terraform create `oauth-client-secret` and leave the old secrets alone; (b) point the config at the existing secrets; (c) leave this to a later session. **Recommended: (a) for the secret, and decide the rest with Yu.** Keep `enable_audit_config` and `enable_default_sa_deprivilege` off. Both are project-wide in a busy shared sandbox.

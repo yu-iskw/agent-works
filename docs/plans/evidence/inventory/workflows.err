@@ -1,13 +1,1 @@
 WARNING: The default location(us-central1) was used since the location flag was not specified.
-ERROR: (gcloud.workflows.list) There was a problem refreshing your current auth tokens: Reauthentication failed. cannot prompt during non-interactive execution.
-Please run:
-
-  $ gcloud auth login
-
-to obtain new credentials.
-
-If you have already logged in with a different account, run:
-
-  $ gcloud config set account ACCOUNT
-
-to select an already authenticated account to use.
