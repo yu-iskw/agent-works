@@ -4,11 +4,12 @@
 # Enforcement: WORKBENCH_MAX_MODEL_CALLS = vertex ledger used + 1, so a second flagship call is refused.
 #   bash docs/plans/evidence/demo/host/04-p0-real.sh
 set -uo pipefail
+: "${SANDBOX_PROJECT:?set SANDBOX_PROJECT to the sandbox GCP project id}"
 export LOG_NAME=04-p0-real
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"
 
-export AW_P0_GOOGLE_CLOUD_PROJECT=<sandbox-project>
+export AW_P0_GOOGLE_CLOUD_PROJECT="$SANDBOX_PROJECT"
 export AW_P0_GOOGLE_CLOUD_LOCATION=global
 HOST_UID="$(id -u)"
 HOST_GID="$(id -g)"

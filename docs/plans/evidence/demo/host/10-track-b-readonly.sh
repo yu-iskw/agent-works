@@ -3,10 +3,11 @@
 # No writes, no impersonation, no secret values (metadata only), no deploy.
 # Run by the supervisor on the Mac shell (the Claude sandbox cannot reach googleapis).
 set -uo pipefail
+: "${SANDBOX_PROJECT:?set SANDBOX_PROJECT to the sandbox GCP project id}"
 export PATH="$HOME/.rd/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"
 export CLOUDSDK_CORE_DISABLE_PROMPTS=1
 export TZ=Asia/Tokyo
-P=<sandbox-project>
+P="$SANDBOX_PROJECT"
 R=asia-northeast1
 cd /Users/yu/orca/workspaces/agent-works/demo-sandbox || exit
 OUT=docs/plans/evidence/demo/track-b-raw
@@ -27,7 +28,7 @@ run project gcloud projects describe $P $J
 run services-enabled gcloud services list --enabled --project $P $J
 run tf-sas gcloud iam service-accounts list --project $P --filter='email~^aw-' $J
 run custom-roles gcloud iam roles list --project $P --filter='name~roles/aw_' $J
-run state-bucket gcloud storage buckets describe gs://<sandbox-project>-tfstate $J
+run state-bucket gcloud storage buckets describe "gs://${SANDBOX_PROJECT}-tfstate" $J
 run project-iam gcloud projects get-iam-policy $P $J
 for sa in aw-tf-identity aw-tf-dev aw-tf-plan aw-tf-bootstrap aw-deployer aw-web aw-api aw-tool-broker aw-workflow aw-scheduler; do
 	run "sa-iam-$sa" gcloud iam service-accounts get-iam-policy "$sa@$P.iam.gserviceaccount.com" --project $P $J

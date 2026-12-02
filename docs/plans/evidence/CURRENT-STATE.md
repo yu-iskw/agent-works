@@ -2,7 +2,7 @@
 
 Project `<sandbox-project>`, number **950499514451**, state ACTIVE, parent folder `875918044768`.
 Collected from Mac-shell describe/list/get-iam-policy only. No `versions access`, no impersonation, no writes.
-Raw files: `docs/plans/evidence/inventory/`. Secret Manager: names and metadata only.
+Raw files: `docs/plans/evidence/inventory/` (the `*.json` listings are git-ignored and local-only on the host, because they name the organization and other workloads; this file is the committed record). Secret Manager: names and metadata only.
 
 ## Collection notes (not blockers for the inventory itself)
 
@@ -45,7 +45,7 @@ No IAP annotation was set on any of these services.
 
 Optional accounts from the Terraform design are **absent**: `aw-analytics`, `aw-agent`, `aw-worker`.
 
-**User-managed keys: 0** on every account, including the aw-* set.
+**User-managed keys: 0** on every account, including the aw-\* set.
 
 Impersonation (TokenCreator) on the Terraform accounts:
 

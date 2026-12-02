@@ -22,4 +22,4 @@ The environments/dev plan destroys four live secret resources (containers `googl
 
 Bootstrap, and environments/dev pass 2 (images, `service_env`, `iap_members`, aw-web and aw-api). Pass 2 needs a digest-pinned image, and `aw-images` is empty.
 
-Raw outputs and errors: `inventory/` (`_exit-codes.txt`, `*.err`). Offline validation: `terraform-offline/`.
+Raw outputs and errors: `inventory/` (`_exit-codes.txt`, `*.err`; the `*.json` listings are git-ignored and local-only on the host). Offline validation: `terraform-offline/`.
