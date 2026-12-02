@@ -64,7 +64,7 @@ Used: **15 / 200**. Concurrency 1.
 - `pnpm build` 0, `pnpm typecheck` 0, `pnpm lint:eslint` 0.
 - `pnpm test` on the first toolbox image: 2 failed / 2974 passed, 14 files failed, all
   needing `/usr/lib/postgresql/16/bin` or git. Toolbox now installs postgresql-16 and git
-  (`dev/toolbox.Dockerfile`); rerun pending.
+  (the `toolbox` stage of `dev/Dockerfile`); rerun pending.
 
 ## Checklist
 

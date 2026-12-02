@@ -1,4 +1,4 @@
-FROM node:24.13.0-bookworm-slim
+FROM node:24.13.0-bookworm-slim AS dev
 
 # nodemon polls (-L) because inotify events do not cross the host-to-VM bind mount
 # on macOS and Windows, so `node --watch` would never fire.
@@ -26,4 +26,20 @@ WORKDIR /workspace
 
 USER node
 
+HEALTHCHECK NONE
+
+# Toolbox for building and testing inside Linux: the dev image plus the Postgres 16 binaries
+# that apps/api/src/ledger/disposable-postgres.ts expects, as on GitHub's Ubuntu runners.
+FROM dev AS toolbox
+
+USER root
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates curl gnupg git \
+  && install -d /usr/share/postgresql-common/pgdg \
+  && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+  && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends postgresql-16 \
+  && apt-get clean
+USER node
 HEALTHCHECK NONE
