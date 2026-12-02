@@ -220,6 +220,9 @@ function secretChecks(config) {
       [
         'run',
         '--rm',
+        // Root: as uid 1000, find exits 1 on unreadable dirs and cannot scan /root.
+        '--user',
+        '0',
         '--entrypoint',
         'sh',
         'aw-m1:local',
