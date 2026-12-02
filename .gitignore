@@ -205,6 +205,9 @@ artifacts/ui/contact-sheet.html
 !docs/plans/evidence/demo/logs/
 docs/plans/evidence/demo/logs/*
 !docs/plans/evidence/demo/logs/vertex-calls.tsv
+# Raw gcloud listings (project inventory, Track B) stay local-only: they name the org and other workloads.
+docs/plans/evidence/demo/track-b-raw/
+docs/plans/evidence/inventory/*.json
 
 # Process core dumps at the repository root
 /core
