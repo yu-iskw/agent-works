@@ -1,0 +1,235 @@
+
+Warning: Provider development overrides are in effect
+
+The following provider development overrides are set in the CLI
+configuration:
+ - hashicorp.com/edu/hashicups-pf in /Users/yu/local/src/github/terraform-provider-hashicups-pf
+ - github.com/yu-iskw/lightdash in /Users/yu/local/src/github/terraform-provider-lightdash
+ - github.com/<org-github>/lightdash in /Users/yu/.cursor/worktrees/terraform-provider-lightdash/5fit
+
+The behavior may therefore not match any released version of the provider and
+applying changes may cause the state to become incompatible with published
+releases.
+module.terraform_roles.google_project_iam_member.grant["dev/roles/serviceusage.serviceUsageAdmin"]: Creating...
+module.terraform_roles.google_project_iam_member.grant["dev/roles/serviceusage.serviceUsageAdmin"]: Creation complete after 10s [id=<sandbox-project>/roles/serviceusage.serviceUsageAdmin/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+grantable_role_chunks = tolist([
+  tolist([
+    "projects/<sandbox-project>/roles/pilot_durable_tasks_adapter",
+    "roles/aiplatform.user",
+    "roles/artifactregistry.writer",
+    "roles/bigquery.dataViewer",
+    "roles/bigquery.jobUser",
+    "roles/cloudkms.cryptoKeyEncrypterDecrypter",
+    "roles/cloudsql.client",
+    "roles/cloudsql.instanceUser",
+  ]),
+  tolist([
+    "roles/cloudtrace.agent",
+    "roles/iam.serviceAccountUser",
+    "roles/logging.logWriter",
+    "roles/monitoring.metricWriter",
+    "roles/run.developer",
+    "roles/run.invoker",
+    "roles/secretmanager.secretAccessor",
+    "roles/workflows.invoker",
+  ]),
+])
+grantable_roles = toset([
+  "projects/<sandbox-project>/roles/pilot_durable_tasks_adapter",
+  "roles/aiplatform.user",
+  "roles/artifactregistry.writer",
+  "roles/bigquery.dataViewer",
+  "roles/bigquery.jobUser",
+  "roles/cloudkms.cryptoKeyEncrypterDecrypter",
+  "roles/cloudsql.client",
+  "roles/cloudsql.instanceUser",
+  "roles/cloudtrace.agent",
+  "roles/iam.serviceAccountUser",
+  "roles/logging.logWriter",
+  "roles/monitoring.metricWriter",
+  "roles/run.developer",
+  "roles/run.invoker",
+  "roles/secretmanager.secretAccessor",
+  "roles/workflows.invoker",
+])
+iam_bindings = {
+  "breakglass" = {
+    "member" = "group:data-engineering@<org-domain>"
+    "role" = "roles/iam.serviceAccountTokenCreator"
+    "scope" = "aw-tf-identity"
+  }
+  "dev-1/roles/resourcemanager.projectIamAdmin" = {
+    "condition" = {
+      "expression" = "api.getAttribute('iam.googleapis.com/modifiedGrantsByRole', []).hasOnly([\"projects/<sandbox-project>/roles/pilot_durable_tasks_adapter\",\"roles/aiplatform.user\",\"roles/artifactregistry.writer\",\"roles/bigquery.dataViewer\",\"roles/bigquery.jobUser\",\"roles/cloudkms.cryptoKeyEncrypterDecrypter\",\"roles/cloudsql.client\",\"roles/cloudsql.instanceUser\"])"
+      "title" = "approved-runtime-roles-only-1"
+    }
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/resourcemanager.projectIamAdmin"
+    "scope" = "<sandbox-project>"
+  }
+  "dev-2/roles/resourcemanager.projectIamAdmin" = {
+    "condition" = {
+      "expression" = "api.getAttribute('iam.googleapis.com/modifiedGrantsByRole', []).hasOnly([\"roles/cloudtrace.agent\",\"roles/iam.serviceAccountUser\",\"roles/logging.logWriter\",\"roles/monitoring.metricWriter\",\"roles/run.developer\",\"roles/run.invoker\",\"roles/secretmanager.secretAccessor\",\"roles/workflows.invoker\"])"
+      "title" = "approved-runtime-roles-only-2"
+    }
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/resourcemanager.projectIamAdmin"
+    "scope" = "<sandbox-project>"
+  }
+  "dev/roles/artifactregistry.admin" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/artifactregistry.admin"
+    "scope" = "<sandbox-project>"
+  }
+  "dev/roles/cloudscheduler.admin" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/cloudscheduler.admin"
+    "scope" = "<sandbox-project>"
+  }
+  "dev/roles/iap.admin" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/iap.admin"
+    "scope" = "<sandbox-project>"
+  }
+  "dev/roles/logging.configWriter" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/logging.configWriter"
+    "scope" = "<sandbox-project>"
+  }
+  "dev/roles/run.admin" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/run.admin"
+    "scope" = "<sandbox-project>"
+  }
+  "dev/roles/secretmanager.admin" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/secretmanager.admin"
+    "scope" = "<sandbox-project>"
+  }
+  "dev/roles/serviceusage.serviceUsageAdmin" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/serviceusage.serviceUsageAdmin"
+    "scope" = "<sandbox-project>"
+  }
+  "dev/roles/workflows.admin" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/workflows.admin"
+    "scope" = "<sandbox-project>"
+  }
+  "identity/roles/iam.serviceAccountAdmin" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/iam.serviceAccountAdmin"
+    "scope" = "<sandbox-project>"
+  }
+  "identity/roles/iam.workloadIdentityPoolAdmin" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/iam.workloadIdentityPoolAdmin"
+    "scope" = "<sandbox-project>"
+  }
+  "identity_state_reader" = {
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/storage.objectViewer"
+    "scope" = "b/<sandbox-project>-tfstate"
+  }
+  "operator/aw-tf-bootstrap" = {
+    "member" = "user:yu.ishikawa@<org-domain>"
+    "role" = "roles/iam.serviceAccountTokenCreator"
+    "scope" = "aw-tf-bootstrap"
+  }
+  "operator/aw-tf-dev" = {
+    "member" = "user:yu.ishikawa@<org-domain>"
+    "role" = "roles/iam.serviceAccountTokenCreator"
+    "scope" = "aw-tf-dev"
+  }
+  "operator/aw-tf-identity" = {
+    "member" = "user:yu.ishikawa@<org-domain>"
+    "role" = "roles/iam.serviceAccountTokenCreator"
+    "scope" = "aw-tf-identity"
+  }
+  "operator/aw-tf-plan" = {
+    "member" = "user:yu.ishikawa@<org-domain>"
+    "role" = "roles/iam.serviceAccountTokenCreator"
+    "scope" = "aw-tf-plan"
+  }
+  "plan/roles/iam.securityReviewer" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/iam.securityReviewer"
+    "scope" = "<sandbox-project>"
+  }
+  "plan/roles/secretmanager.viewer" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/secretmanager.viewer"
+    "scope" = "<sandbox-project>"
+  }
+  "plan/roles/viewer" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/viewer"
+    "scope" = "<sandbox-project>"
+  }
+  "plan_state" = {
+    "member" = "serviceAccount:aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/storage.objectViewer"
+    "scope" = "b/<sandbox-project>-tfstate"
+  }
+  "provisioning/network" = {
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "projects/<sandbox-project>/roles/aw_tf_network"
+    "scope" = "<sandbox-project>"
+  }
+  "state-list/aw-tf-bootstrap" = {
+    "member" = "serviceAccount:aw-tf-bootstrap@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "projects/<sandbox-project>/roles/aw_state_list"
+    "scope" = "b/<sandbox-project>-tfstate"
+  }
+  "state-list/aw-tf-dev" = {
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "projects/<sandbox-project>/roles/aw_state_list"
+    "scope" = "b/<sandbox-project>-tfstate"
+  }
+  "state-list/aw-tf-identity" = {
+    "member" = "serviceAccount:aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "projects/<sandbox-project>/roles/aw_state_list"
+    "scope" = "b/<sandbox-project>-tfstate"
+  }
+  "state/aw-tf-bootstrap" = {
+    "member" = "serviceAccount:aw-tf-bootstrap@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/storage.objectAdmin"
+    "scope" = "b/<sandbox-project>-tfstate"
+  }
+  "state/aw-tf-dev" = {
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/storage.objectAdmin"
+    "scope" = "b/<sandbox-project>-tfstate"
+  }
+  "state/aw-tf-identity" = {
+    "member" = "serviceAccount:aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/storage.objectAdmin"
+    "scope" = "b/<sandbox-project>-tfstate"
+  }
+}
+project_number = "950499514451"
+state_bucket = "<sandbox-project>-tfstate"
+terraform_service_account_emails = {
+  "aw-tf-bootstrap" = "aw-tf-bootstrap@<sandbox-project>.iam.gserviceaccount.com"
+  "aw-tf-dev" = "aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+  "aw-tf-identity" = "aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com"
+  "aw-tf-plan" = "aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com"
+}

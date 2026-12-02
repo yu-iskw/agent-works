@@ -52,20 +52,3 @@ Terraform will perform the following actions:
     }
 
 Plan: 3 to add, 0 to change, 0 to destroy.
-
-Changes to Outputs:
-  ~ enabled_apis     = [
-        # (3 unchanged elements hidden)
-        "calendar-json.googleapis.com",
-      + "cloudidentity.googleapis.com",
-        "cloudresourcemanager.googleapis.com",
-        # (16 unchanged elements hidden)
-    ]
-  ~ iam_bindings     = {
-      + "oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"        = {
-          + member = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
-          + role   = "roles/secretmanager.secretAccessor"
-          + scope  = "oauth-client-secret"
-        }
-        # (15 unchanged attributes hidden)
-    }
