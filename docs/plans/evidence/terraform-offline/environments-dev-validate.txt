@@ -1,0 +1,31 @@
+# offline only: init -backend=false + validate (no GCP access, no impersonation)
+ - github.com/yu-iskw/lightdash in /Users/yu/local/src/github/terraform-provider-lightdash
+ - github.com/<org-github>/lightdash in /Users/yu/.cursor/worktrees/terraform-provider-lightdash/5fit
+
+These providers are not installed as part of init since they were
+overwritten. If this is unintentional please re-run without the development
+overrides set.
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+Warning: Provider development overrides are in effect
+
+The following provider development overrides are set in the CLI
+configuration:
+ - hashicorp.com/edu/hashicups-pf in /Users/yu/local/src/github/terraform-provider-hashicups-pf
+ - github.com/yu-iskw/lightdash in /Users/yu/local/src/github/terraform-provider-lightdash
+ - github.com/<org-github>/lightdash in /Users/yu/.cursor/worktrees/terraform-provider-lightdash/5fit
+
+The behavior may therefore not match any released version of the provider and
+applying changes may cause the state to become incompatible with published
+releases.
+Success! The configuration is valid, but there were some validation warnings
+as shown above.
+

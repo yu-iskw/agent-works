@@ -1,0 +1,54 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.baseline.google_project_service.api["cloudidentity.googleapis.com"] will be created
+  + resource "google_project_service" "api" {
+      + deletion_policy    = "DELETE"
+      + disable_on_destroy = false
+      + id                 = (known after apply)
+      + project            = "<sandbox-project>"
+      + service            = "cloudidentity.googleapis.com"
+    }
+
+  # module.secrets.google_secret_manager_secret.container["oauth-client-secret"] will be created
+  + resource "google_secret_manager_secret" "container" {
+      + create_time           = (known after apply)
+      + deletion_policy       = "DELETE"
+      + deletion_protection   = false
+      + effective_annotations = (known after apply)
+      + effective_labels      = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + expire_time           = (known after apply)
+      + id                    = (known after apply)
+      + name                  = (known after apply)
+      + project               = "<sandbox-project>"
+      + secret_id             = "oauth-client-secret"
+      + terraform_labels      = {
+          + "goog-terraform-provisioned" = "true"
+        }
+
+      + replication {
+          + user_managed {
+              + replicas {
+                  + location = "asia-northeast1"
+                }
+            }
+        }
+    }
+
+  # module.secrets.google_secret_manager_secret_iam_member.grant["oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"] will be created
+  + resource "google_secret_manager_secret_iam_member" "grant" {
+      + etag      = (known after apply)
+      + id        = (known after apply)
+      + member    = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+      + project   = "<sandbox-project>"
+      + role      = "roles/secretmanager.secretAccessor"
+      + secret_id = "oauth-client-secret"
+    }
+
+Plan: 3 to add, 0 to change, 0 to destroy.

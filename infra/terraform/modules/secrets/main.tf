@@ -3,9 +3,16 @@ resource "google_secret_manager_secret" "container" {
   project   = var.project_id
   secret_id = each.key
   replication {
-    user_managed {
-      replicas {
-        location = var.region
+    dynamic "auto" {
+      for_each = each.value.replication == "automatic" ? [1] : []
+      content {}
+    }
+    dynamic "user_managed" {
+      for_each = each.value.replication == "user_managed" ? [1] : []
+      content {
+        replicas {
+          location = var.region
+        }
       }
     }
   }

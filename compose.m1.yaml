@@ -295,6 +295,7 @@ volumes:
   m1-keys-alpha:
   m1-keys-beta:
   e2e-auth:
+  node-modules-agent-runtime:
   node-modules-api-contract:
   node-modules-api:
   node-modules-cli:

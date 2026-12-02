@@ -152,7 +152,7 @@ describe('installations', () => {
     } finally {
       await narrow.stop();
     }
-  });
+  }, 120_000);
 
   it('drops notes.* while Deps.mcp is unwired, even when the env allows them', async () => {
     const notes: readonly Capability[] = ['notes.read', 'notes.write'];

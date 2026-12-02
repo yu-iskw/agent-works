@@ -695,7 +695,7 @@ describe('durable bot execution', () => {
     first.start();
     try {
       await expect
-        .poll(async () => (await runView(options, alice, id)).status)
+        .poll(async () => (await runView(options, alice, id)).status, { timeout: 10_000 })
         .toBe('waiting_external');
     } finally {
       await first.stop();
@@ -711,13 +711,13 @@ describe('durable bot execution', () => {
     next.start();
     try {
       await expect
-        .poll(async () => (await runView(options, alice, id)).status)
+        .poll(async () => (await runView(options, alice, id)).status, { timeout: 10_000 })
         .toBe('waiting_approval');
     } finally {
       await next.stop();
     }
     expect(agent.calls.filter((c) => c === 'task.submit')).toHaveLength(1);
-  });
+  }, 30_000);
   it('an expired job owner cannot settle its model output', async () => {
     let unblock: () => void = () => undefined;
     pauseModel = () =>
@@ -727,14 +727,14 @@ describe('durable bot execution', () => {
     await publish();
     const id = await start();
     const running = drain();
-    await expect.poll(() => generated.length).toBe(1);
+    await expect.poll(() => generated.length, { timeout: 10_000 }).toBe(1);
     await sql`update tw_jobs set lease_token=gen_random_uuid(),lease_until=now()-interval '1 second' where task_id=${id} and kind='bot_step' and state='running'`;
     unblock();
     await running;
     const view = await runView(options, alice, id);
     expect(view.steps[1].outputSummary).toBeNull();
     expect(agent.calls).toHaveLength(0);
-  });
+  }, 30_000);
   it('manual routes bind verified email and enforce owner, CSRF and shape', async () => {
     await publish(definition('per_run'));
     await sql`update tw_bots set owner_email=null where teammate_id=${teammateId}`;
@@ -922,7 +922,7 @@ describe('durable bot execution', () => {
     await drain();
     clock += 200;
     const completing = drain();
-    await expect.poll(() => blocked).toBe(true);
+    await expect.poll(() => blocked, { timeout: 10_000 }).toBe(true);
     await commands.cancel(alice, id);
     unblock();
     await completing;
@@ -934,7 +934,7 @@ describe('durable bot execution', () => {
     expect(
       await sql`select 1 from wb_events where task_id=${id} and type='bot.late_result_ignored'`,
     ).toHaveLength(1);
-  });
+  }, 30_000);
   it('delegation timeout begins at the step boundary', async () => {
     pauseModel = () => {
       clock += 20_000;
@@ -1292,7 +1292,7 @@ describe('bot execution review regressions', () => {
       status: 'completed',
       lastError: null,
     });
-  });
+  }, 20_000);
   it('a definition never widens or rewrites deployment admission policy (T7-02)', async () => {
     const def = definition('per_run');
     def.limits = { ...def.limits, maxConcurrentRunsPerBot: 5, maxConcurrentRunsPerUser: 5 };

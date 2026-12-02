@@ -1,0 +1,219 @@
+
+Warning: Provider development overrides are in effect
+
+The following provider development overrides are set in the CLI
+configuration:
+ - hashicorp.com/edu/hashicups-pf in /Users/yu/local/src/github/terraform-provider-hashicups-pf
+ - github.com/yu-iskw/lightdash in /Users/yu/local/src/github/terraform-provider-lightdash
+ - github.com/<org-github>/lightdash in /Users/yu/.cursor/worktrees/terraform-provider-lightdash/5fit
+
+The behavior may therefore not match any released version of the provider and
+applying changes may cause the state to become incompatible with published
+releases.
+data.terraform_remote_state.identity[0]: Reading...
+module.baseline.google_project_service.api["storage.googleapis.com"]: Refreshing state... [id=<sandbox-project>/storage.googleapis.com]
+module.baseline.google_project_service.api["logging.googleapis.com"]: Refreshing state... [id=<sandbox-project>/logging.googleapis.com]
+module.baseline.google_project_service.api["docs.googleapis.com"]: Refreshing state... [id=<sandbox-project>/docs.googleapis.com]
+module.baseline.google_project_service.api["iamcredentials.googleapis.com"]: Refreshing state... [id=<sandbox-project>/iamcredentials.googleapis.com]
+module.baseline.google_project_service.api["iam.googleapis.com"]: Refreshing state... [id=<sandbox-project>/iam.googleapis.com]
+module.baseline.google_project_service.api["calendar-json.googleapis.com"]: Refreshing state... [id=<sandbox-project>/calendar-json.googleapis.com]
+module.baseline.google_project_service.api["serviceusage.googleapis.com"]: Refreshing state... [id=<sandbox-project>/serviceusage.googleapis.com]
+module.baseline.google_project_service.api["iap.googleapis.com"]: Refreshing state... [id=<sandbox-project>/iap.googleapis.com]
+module.baseline.google_project_service.api["orgpolicy.googleapis.com"]: Refreshing state... [id=<sandbox-project>/orgpolicy.googleapis.com]
+data.terraform_remote_state.identity[0]: Read complete after 0s
+module.baseline.google_project_service.api["run.googleapis.com"]: Refreshing state... [id=<sandbox-project>/run.googleapis.com]
+module.baseline.google_project_service.api["gmail.googleapis.com"]: Refreshing state... [id=<sandbox-project>/gmail.googleapis.com]
+module.baseline.google_project_service.api["artifactregistry.googleapis.com"]: Refreshing state... [id=<sandbox-project>/artifactregistry.googleapis.com]
+module.baseline.google_project_service.api["cloudtrace.googleapis.com"]: Refreshing state... [id=<sandbox-project>/cloudtrace.googleapis.com]
+module.baseline.google_project_service.api["drive.googleapis.com"]: Refreshing state... [id=<sandbox-project>/drive.googleapis.com]
+module.baseline.google_project_service.api["cloudresourcemanager.googleapis.com"]: Refreshing state... [id=<sandbox-project>/cloudresourcemanager.googleapis.com]
+module.baseline.google_project_service.api["billingbudgets.googleapis.com"]: Refreshing state... [id=<sandbox-project>/billingbudgets.googleapis.com]
+module.baseline.google_project_service.api["monitoring.googleapis.com"]: Refreshing state... [id=<sandbox-project>/monitoring.googleapis.com]
+module.baseline.google_project_service.api["sts.googleapis.com"]: Refreshing state... [id=<sandbox-project>/sts.googleapis.com]
+module.baseline.google_project_service.api["aiplatform.googleapis.com"]: Refreshing state... [id=<sandbox-project>/aiplatform.googleapis.com]
+module.baseline.google_project_service.api["secretmanager.googleapis.com"]: Refreshing state... [id=<sandbox-project>/secretmanager.googleapis.com]
+module.baseline.google_project_service.api["compute.googleapis.com"]: Refreshing state... [id=<sandbox-project>/compute.googleapis.com]
+module.network[0].google_compute_network.vpc: Refreshing state... [id=projects/<sandbox-project>/global/networks/aw-dev]
+module.artifact_registry.google_artifact_registry_repository.images: Refreshing state... [id=projects/<sandbox-project>/locations/asia-northeast1/repositories/aw-images]
+module.project_iam.google_project_iam_member.grant["web/roles/monitoring.metricWriter"]: Refreshing state... [id=<sandbox-project>/roles/monitoring.metricWriter/serviceAccount:aw-web@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["api/roles/logging.logWriter"]: Refreshing state... [id=<sandbox-project>/roles/logging.logWriter/serviceAccount:aw-api@<sandbox-project>.iam.gserviceaccount.com]
+module.secrets.google_secret_manager_secret.container["drive-worker-token"]: Refreshing state... [id=projects/<sandbox-project>/secrets/drive-worker-token]
+module.project_iam.google_project_iam_member.grant["api/roles/aiplatform.user"]: Refreshing state... [id=<sandbox-project>/roles/aiplatform.user/serviceAccount:aw-api@<sandbox-project>.iam.gserviceaccount.com]
+module.secrets.google_secret_manager_secret.container["google-oauth-client-secret"]: Refreshing state... [id=projects/<sandbox-project>/secrets/google-oauth-client-secret]
+module.project_iam.google_project_iam_member.grant["api/roles/cloudtrace.agent"]: Refreshing state... [id=<sandbox-project>/roles/cloudtrace.agent/serviceAccount:aw-api@<sandbox-project>.iam.gserviceaccount.com]
+module.secrets.google_secret_manager_secret.container["google-oauth-client-id"]: Refreshing state... [id=projects/<sandbox-project>/secrets/google-oauth-client-id]
+module.project_iam.google_project_iam_member.grant["tool_broker/roles/cloudtrace.agent"]: Refreshing state... [id=<sandbox-project>/roles/cloudtrace.agent/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["tool_broker/roles/logging.logWriter"]: Refreshing state... [id=<sandbox-project>/roles/logging.logWriter/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["api/roles/monitoring.metricWriter"]: Refreshing state... [id=<sandbox-project>/roles/monitoring.metricWriter/serviceAccount:aw-api@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["web/roles/cloudtrace.agent"]: Refreshing state... [id=<sandbox-project>/roles/cloudtrace.agent/serviceAccount:aw-web@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["workflow/roles/logging.logWriter"]: Refreshing state... [id=<sandbox-project>/roles/logging.logWriter/serviceAccount:aw-workflow@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["tool_broker/roles/monitoring.metricWriter"]: Refreshing state... [id=<sandbox-project>/roles/monitoring.metricWriter/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["web/roles/logging.logWriter"]: Refreshing state... [id=<sandbox-project>/roles/logging.logWriter/serviceAccount:aw-web@<sandbox-project>.iam.gserviceaccount.com]
+module.secrets.google_secret_manager_secret_iam_member.grant["drive-worker-token/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"]: Refreshing state... [id=projects/<sandbox-project>/secrets/drive-worker-token/roles/secretmanager.secretAccessor/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+module.secrets.google_secret_manager_secret_iam_member.grant["google-oauth-client-id/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"]: Refreshing state... [id=projects/<sandbox-project>/secrets/google-oauth-client-id/roles/secretmanager.secretAccessor/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+module.secrets.google_secret_manager_secret_iam_member.grant["google-oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"]: Refreshing state... [id=projects/<sandbox-project>/secrets/google-oauth-client-secret/roles/secretmanager.secretAccessor/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+module.artifact_registry.google_artifact_registry_repository_iam_member.grant["writer/aw-deployer@<sandbox-project>.iam.gserviceaccount.com"]: Refreshing state... [id=projects/<sandbox-project>/locations/asia-northeast1/repositories/aw-images/roles/artifactregistry.writer/serviceAccount:aw-deployer@<sandbox-project>.iam.gserviceaccount.com]
+module.network[0].google_compute_subnetwork.direct: Refreshing state... [id=projects/<sandbox-project>/regions/asia-northeast1/subnetworks/aw-dev-direct]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  - destroy
+
+Terraform will perform the following actions:
+
+  # module.baseline.google_project_service.api["cloudidentity.googleapis.com"] will be created
+  + resource "google_project_service" "api" {
+      + deletion_policy    = "DELETE"
+      + disable_on_destroy = false
+      + id                 = (known after apply)
+      + project            = "<sandbox-project>"
+      + service            = "cloudidentity.googleapis.com"
+    }
+
+  # module.secrets.google_secret_manager_secret.container["google-oauth-client-id"] will be destroyed
+  # (because key ["google-oauth-client-id"] is not in for_each map)
+  - resource "google_secret_manager_secret" "container" {
+      - annotations           = {} -> null
+      - create_time           = "2026-11-05T03:16:59.968076Z" -> null
+      - deletion_policy       = "DELETE" -> null
+      - deletion_protection   = false -> null
+      - effective_annotations = {} -> null
+      - effective_labels      = {
+          - "goog-terraform-provisioned" = "true"
+        } -> null
+      - id                    = "projects/<sandbox-project>/secrets/google-oauth-client-id" -> null
+      - labels                = {} -> null
+      - name                  = "projects/950499514451/secrets/google-oauth-client-id" -> null
+      - project               = "<sandbox-project>" -> null
+      - secret_id             = "google-oauth-client-id" -> null
+      - terraform_labels      = {
+          - "goog-terraform-provisioned" = "true"
+        } -> null
+      - version_aliases       = {} -> null
+        # (3 unchanged attributes hidden)
+
+      - replication {
+          - user_managed {
+              - replicas {
+                  - location = "asia-northeast1" -> null
+                }
+            }
+        }
+    }
+
+  # module.secrets.google_secret_manager_secret.container["google-oauth-client-secret"] will be destroyed
+  # (because key ["google-oauth-client-secret"] is not in for_each map)
+  - resource "google_secret_manager_secret" "container" {
+      - annotations           = {} -> null
+      - create_time           = "2026-10-28T01:08:22.116007Z" -> null
+      - deletion_policy       = "DELETE" -> null
+      - deletion_protection   = false -> null
+      - effective_annotations = {} -> null
+      - effective_labels      = {
+          - "goog-terraform-provisioned" = "true"
+        } -> null
+      - id                    = "projects/<sandbox-project>/secrets/google-oauth-client-secret" -> null
+      - labels                = {} -> null
+      - name                  = "projects/950499514451/secrets/google-oauth-client-secret" -> null
+      - project               = "<sandbox-project>" -> null
+      - secret_id             = "google-oauth-client-secret" -> null
+      - terraform_labels      = {
+          - "goog-terraform-provisioned" = "true"
+        } -> null
+      - version_aliases       = {} -> null
+        # (3 unchanged attributes hidden)
+
+      - replication {
+          - auto {
+            }
+        }
+    }
+
+  # module.secrets.google_secret_manager_secret.container["oauth-client-secret"] will be created
+  + resource "google_secret_manager_secret" "container" {
+      + create_time           = (known after apply)
+      + deletion_policy       = "DELETE"
+      + deletion_protection   = false
+      + effective_annotations = (known after apply)
+      + effective_labels      = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + expire_time           = (known after apply)
+      + id                    = (known after apply)
+      + name                  = (known after apply)
+      + project               = "<sandbox-project>"
+      + secret_id             = "oauth-client-secret"
+      + terraform_labels      = {
+          + "goog-terraform-provisioned" = "true"
+        }
+
+      + replication {
+          + user_managed {
+              + replicas {
+                  + location = "asia-northeast1"
+                }
+            }
+        }
+    }
+
+  # module.secrets.google_secret_manager_secret_iam_member.grant["google-oauth-client-id/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"] will be destroyed
+  # (because key ["google-oauth-client-id/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"] is not in for_each map)
+  - resource "google_secret_manager_secret_iam_member" "grant" {
+      - etag      = "BwZf4xSmv/E=" -> null
+      - id        = "projects/<sandbox-project>/secrets/google-oauth-client-id/roles/secretmanager.secretAccessor/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" -> null
+      - member    = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" -> null
+      - project   = "<sandbox-project>" -> null
+      - role      = "roles/secretmanager.secretAccessor" -> null
+      - secret_id = "projects/<sandbox-project>/secrets/google-oauth-client-id" -> null
+    }
+
+  # module.secrets.google_secret_manager_secret_iam_member.grant["google-oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"] will be destroyed
+  # (because key ["google-oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"] is not in for_each map)
+  - resource "google_secret_manager_secret_iam_member" "grant" {
+      - etag      = "BwZf4xSmWho=" -> null
+      - id        = "projects/<sandbox-project>/secrets/google-oauth-client-secret/roles/secretmanager.secretAccessor/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" -> null
+      - member    = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" -> null
+      - project   = "<sandbox-project>" -> null
+      - role      = "roles/secretmanager.secretAccessor" -> null
+      - secret_id = "projects/<sandbox-project>/secrets/google-oauth-client-secret" -> null
+    }
+
+  # module.secrets.google_secret_manager_secret_iam_member.grant["oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"] will be created
+  + resource "google_secret_manager_secret_iam_member" "grant" {
+      + etag      = (known after apply)
+      + id        = (known after apply)
+      + member    = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+      + project   = "<sandbox-project>"
+      + role      = "roles/secretmanager.secretAccessor"
+      + secret_id = "oauth-client-secret"
+    }
+
+Plan: 3 to add, 0 to change, 4 to destroy.
+
+Changes to Outputs:
+  ~ enabled_apis     = [
+        # (3 unchanged elements hidden)
+        "calendar-json.googleapis.com",
+      + "cloudidentity.googleapis.com",
+        "cloudresourcemanager.googleapis.com",
+        # (16 unchanged elements hidden)
+    ]
+  ~ iam_bindings     = {
+      - "google-oauth-client-id/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"     = {
+          - member = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+          - role   = "roles/secretmanager.secretAccessor"
+          - scope  = "google-oauth-client-id"
+        }
+      - "google-oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" = {
+          - member = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+          - role   = "roles/secretmanager.secretAccessor"
+          - scope  = "google-oauth-client-secret"
+        }
+      + "oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"        = {
+          + member = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+          + role   = "roles/secretmanager.secretAccessor"
+          + scope  = "oauth-client-secret"
+        }
+        # (13 unchanged attributes hidden)
+    }

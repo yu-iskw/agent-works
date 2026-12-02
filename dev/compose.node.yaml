@@ -4,6 +4,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: dev
     image: aw-dev-node:local
     working_dir: /workspace
     init: true
@@ -22,6 +23,7 @@ services:
       - node-modules-root:/workspace/node_modules
       - node-modules-api:/workspace/apps/api/node_modules
       - node-modules-web:/workspace/apps/web/node_modules
+      - node-modules-agent-runtime:/workspace/packages/agent-runtime/node_modules
       - node-modules-api-contract:/workspace/packages/api-contract/node_modules
       - node-modules-cli:/workspace/packages/cli/node_modules
       - node-modules-common:/workspace/packages/common/node_modules
@@ -29,3 +31,19 @@ services:
       - node-modules-fakes:/workspace/packages/fakes/node_modules
       - node-modules-policy:/workspace/packages/policy/node_modules
       - node-modules-incident-analysis:/workspace/agents/skills/incident-analysis/node_modules
+
+# Ignored when this file is extended (the extending files declare these too); needed so the file is a
+# valid compose project on its own, e.g. `docker compose -f dev/compose.node.yaml build node-dev`.
+volumes:
+  pnpm-store:
+  node-modules-root:
+  node-modules-api:
+  node-modules-web:
+  node-modules-agent-runtime:
+  node-modules-api-contract:
+  node-modules-cli:
+  node-modules-common:
+  node-modules-domain:
+  node-modules-fakes:
+  node-modules-policy:
+  node-modules-incident-analysis:

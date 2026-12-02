@@ -1,0 +1,152 @@
+
+Warning: Provider development overrides are in effect
+
+The following provider development overrides are set in the CLI
+configuration:
+ - hashicorp.com/edu/hashicups-pf in /Users/yu/local/src/github/terraform-provider-hashicups-pf
+ - github.com/yu-iskw/lightdash in /Users/yu/local/src/github/terraform-provider-lightdash
+ - github.com/<org-github>/lightdash in /Users/yu/.cursor/worktrees/terraform-provider-lightdash/5fit
+
+The behavior may therefore not match any released version of the provider and
+applying changes may cause the state to become incompatible with published
+releases.
+module.baseline.google_project_service.api["cloudidentity.googleapis.com"]: Creating...
+module.baseline.google_project_service.api["cloudidentity.googleapis.com"]: Still creating... [00m10s elapsed]
+module.baseline.google_project_service.api["cloudidentity.googleapis.com"]: Creation complete after 15s [id=<sandbox-project>/cloudidentity.googleapis.com]
+module.secrets.google_secret_manager_secret.container["oauth-client-secret"]: Creating...
+module.secrets.google_secret_manager_secret.container["oauth-client-secret"]: Creation complete after 2s [id=projects/<sandbox-project>/secrets/oauth-client-secret]
+module.secrets.google_secret_manager_secret_iam_member.grant["oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"]: Creating...
+module.secrets.google_secret_manager_secret_iam_member.grant["oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"]: Creation complete after 5s [id=projects/<sandbox-project>/secrets/oauth-client-secret/roles/secretmanager.secretAccessor/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+enabled_apis = toset([
+  "aiplatform.googleapis.com",
+  "artifactregistry.googleapis.com",
+  "billingbudgets.googleapis.com",
+  "calendar-json.googleapis.com",
+  "cloudidentity.googleapis.com",
+  "cloudresourcemanager.googleapis.com",
+  "cloudtrace.googleapis.com",
+  "compute.googleapis.com",
+  "docs.googleapis.com",
+  "drive.googleapis.com",
+  "gmail.googleapis.com",
+  "iam.googleapis.com",
+  "iamcredentials.googleapis.com",
+  "iap.googleapis.com",
+  "logging.googleapis.com",
+  "monitoring.googleapis.com",
+  "orgpolicy.googleapis.com",
+  "run.googleapis.com",
+  "secretmanager.googleapis.com",
+  "serviceusage.googleapis.com",
+  "storage.googleapis.com",
+  "sts.googleapis.com",
+])
+iam_bindings = {
+  "api/roles/aiplatform.user" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-api@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/aiplatform.user"
+    "scope" = "<sandbox-project>"
+  }
+  "api/roles/cloudtrace.agent" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-api@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/cloudtrace.agent"
+    "scope" = "<sandbox-project>"
+  }
+  "api/roles/logging.logWriter" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-api@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/logging.logWriter"
+    "scope" = "<sandbox-project>"
+  }
+  "api/roles/monitoring.metricWriter" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-api@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/monitoring.metricWriter"
+    "scope" = "<sandbox-project>"
+  }
+  "drive-worker-token/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" = {
+    "member" = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/secretmanager.secretAccessor"
+    "scope" = "drive-worker-token"
+  }
+  "google-oauth-client-id/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" = {
+    "member" = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/secretmanager.secretAccessor"
+    "scope" = "google-oauth-client-id"
+  }
+  "google-oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" = {
+    "member" = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/secretmanager.secretAccessor"
+    "scope" = "google-oauth-client-secret"
+  }
+  "oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com" = {
+    "member" = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/secretmanager.secretAccessor"
+    "scope" = "oauth-client-secret"
+  }
+  "tool_broker/roles/cloudtrace.agent" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/cloudtrace.agent"
+    "scope" = "<sandbox-project>"
+  }
+  "tool_broker/roles/logging.logWriter" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/logging.logWriter"
+    "scope" = "<sandbox-project>"
+  }
+  "tool_broker/roles/monitoring.metricWriter" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/monitoring.metricWriter"
+    "scope" = "<sandbox-project>"
+  }
+  "web/roles/cloudtrace.agent" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-web@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/cloudtrace.agent"
+    "scope" = "<sandbox-project>"
+  }
+  "web/roles/logging.logWriter" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-web@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/logging.logWriter"
+    "scope" = "<sandbox-project>"
+  }
+  "web/roles/monitoring.metricWriter" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-web@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/monitoring.metricWriter"
+    "scope" = "<sandbox-project>"
+  }
+  "workflow/roles/logging.logWriter" = {
+    "condition" = null /* object */
+    "member" = "serviceAccount:aw-workflow@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/logging.logWriter"
+    "scope" = "<sandbox-project>"
+  }
+  "writer/aw-deployer@<sandbox-project>.iam.gserviceaccount.com" = {
+    "member" = "serviceAccount:aw-deployer@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/artifactregistry.writer"
+    "scope" = "aw-images"
+  }
+}
+test_tenant = {
+  "groups" = {
+    "reviewers" = {
+      "members" = toset([])
+    }
+  }
+  "users" = toset([
+    "alice",
+    "bob",
+  ])
+}

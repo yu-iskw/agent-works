@@ -1,0 +1,1 @@
+ERROR: (gcloud.iam.workload-identity-pools.providers.list) INVALID_ARGUMENT: RPC Method ListWorkloadIdentityPoolProviders is not supported on resource projects/<sandbox-project>/locations/global/workloadIdentityPools/<sandbox-project>.svc.id.goog
