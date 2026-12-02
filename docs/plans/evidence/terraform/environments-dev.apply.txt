@@ -1,0 +1,45 @@
+
+Warning: Provider development overrides are in effect
+
+The following provider development overrides are set in the CLI
+configuration:
+ - hashicorp.com/edu/hashicups-pf in /Users/yu/local/src/github/terraform-provider-hashicups-pf
+ - github.com/yu-iskw/lightdash in /Users/yu/local/src/github/terraform-provider-lightdash
+ - github.com/<org-github>/lightdash in /Users/yu/.cursor/worktrees/terraform-provider-lightdash/5fit
+
+The behavior may therefore not match any released version of the provider and
+applying changes may cause the state to become incompatible with published
+releases.
+module.baseline.google_project_service.api["cloudidentity.googleapis.com"]: Creating...
+
+Error: Request `Enable Project Service "cloudidentity.googleapis.com" for project "<sandbox-project>"` returned error: failed to enable services: failed on request preconditions: googleapi: Error 403: Permission denied to enable service [cloudidentity.googleapis.com]
+Help Token: <redacted>
+Details:
+[
+  {
+    "@type": "type.googleapis.com/google.rpc.PreconditionFailure",
+    "violations": [
+      {
+        "subject": "?error_code=110002\u0026service=serviceusage.googleapis.com\u0026permission=serviceusage.services.enable\u0026error_info_id=<redacted>\u0026troubleshooter_url=https://console.cloud.google.com/iam-admin/troubleshooter/summary;errorId%3DCiQwMWEyMzQwZC00YWYxLTdkYmMtOGVhMi1kNDEwYWIwZDNhNjISO3Byb2plY3RzLzk1MDQ5OTUxNDQ1MS9zZXJ2aWNlcy9jbG91ZGlkZW50aXR5Lmdvb2dsZWFwaXMuY29t",
+        "type": "googleapis.com"
+      }
+    ]
+  },
+  {
+    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+    "domain": "serviceusage.googleapis.com",
+    "metadata": {
+      "error_info_id": "<redacted>",
+      "permission": "serviceusage.services.enable",
+      "service": "serviceusage.googleapis.com",
+      "troubleshooter_url": "https://console.cloud.google.com/iam-admin/troubleshooter/summary;errorId=CiQwMWEyMzQwZC00YWYxLTdkYmMtOGVhMi1kNDEwYWIwZDNhNjISO3Byb2plY3RzLzk1MDQ5OTUxNDQ1MS9zZXJ2aWNlcy9jbG91ZGlkZW50aXR5Lmdvb2dsZWFwaXMuY29t"
+    },
+    "reason": "AUTH_PERMISSION_DENIED"
+  }
+]
+, forbidden
+
+  with module.baseline.google_project_service.api["cloudidentity.googleapis.com"],
+  on ../../modules/project_baseline/main.tf line 1, in resource "google_project_service" "api":
+   1: resource "google_project_service" "api" {
+

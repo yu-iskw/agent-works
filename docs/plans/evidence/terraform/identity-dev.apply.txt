@@ -1,0 +1,88 @@
+
+Warning: Provider development overrides are in effect
+
+The following provider development overrides are set in the CLI
+configuration:
+ - github.com/<org-github>/lightdash in /Users/yu/.cursor/worktrees/terraform-provider-lightdash/5fit
+ - hashicorp.com/edu/hashicups-pf in /Users/yu/local/src/github/terraform-provider-hashicups-pf
+ - github.com/yu-iskw/lightdash in /Users/yu/local/src/github/terraform-provider-lightdash
+
+The behavior may therefore not match any released version of the provider and
+applying changes may cause the state to become incompatible with published
+releases.
+module.github_wif.google_iam_workload_identity_pool_provider.github: Modifying... [id=projects/<sandbox-project>/locations/global/workloadIdentityPools/aw-github/providers/github]
+module.github_wif.google_iam_workload_identity_pool_provider.github: Still modifying... [id=projects/<sandbox-project>/locations/glob...entityPools/aw-github/providers/github, 00m10s elapsed]
+module.github_wif.google_iam_workload_identity_pool_provider.github: Modifications complete after 14s [id=projects/<sandbox-project>/locations/global/workloadIdentityPools/aw-github/providers/github]
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+iam_bindings = {
+  "deployer/api" = {
+    "member" = "serviceAccount:aw-deployer@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/iam.serviceAccountUser"
+    "scope" = "aw-api@<sandbox-project>.iam.gserviceaccount.com"
+  }
+  "deployer/web" = {
+    "member" = "serviceAccount:aw-deployer@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/iam.serviceAccountUser"
+    "scope" = "aw-web@<sandbox-project>.iam.gserviceaccount.com"
+  }
+  "deployer_wif" = {
+    "member" = "principalSet://iam.googleapis.com/projects/950499514451/locations/global/workloadIdentityPools/aw-github/attribute.access/dev"
+    "role" = "roles/iam.workloadIdentityUser"
+    "scope" = "aw-deployer@<sandbox-project>.iam.gserviceaccount.com"
+  }
+  "plan_wif" = {
+    "member" = "principalSet://iam.googleapis.com/projects/950499514451/locations/global/workloadIdentityPools/aw-github/attribute.access/plan"
+    "role" = "roles/iam.workloadIdentityUser"
+    "scope" = "aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com"
+  }
+  "terraform/api" = {
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/iam.serviceAccountUser"
+    "scope" = "aw-api@<sandbox-project>.iam.gserviceaccount.com"
+  }
+  "terraform/deployer" = {
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/iam.serviceAccountUser"
+    "scope" = "aw-deployer@<sandbox-project>.iam.gserviceaccount.com"
+  }
+  "terraform/scheduler" = {
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/iam.serviceAccountUser"
+    "scope" = "aw-scheduler@<sandbox-project>.iam.gserviceaccount.com"
+  }
+  "terraform/tool_broker" = {
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/iam.serviceAccountUser"
+    "scope" = "aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+  }
+  "terraform/web" = {
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/iam.serviceAccountUser"
+    "scope" = "aw-web@<sandbox-project>.iam.gserviceaccount.com"
+  }
+  "terraform/workflow" = {
+    "member" = "serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com"
+    "role" = "roles/iam.serviceAccountUser"
+    "scope" = "aw-workflow@<sandbox-project>.iam.gserviceaccount.com"
+  }
+}
+service_account_emails = {
+  "api" = "aw-api@<sandbox-project>.iam.gserviceaccount.com"
+  "deployer" = "aw-deployer@<sandbox-project>.iam.gserviceaccount.com"
+  "scheduler" = "aw-scheduler@<sandbox-project>.iam.gserviceaccount.com"
+  "tool_broker" = "aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"
+  "web" = "aw-web@<sandbox-project>.iam.gserviceaccount.com"
+  "workflow" = "aw-workflow@<sandbox-project>.iam.gserviceaccount.com"
+}
+wif_attribute_condition = "assertion.repository == 'yu-iskw/agent-works' && (assertion.repository == 'yu-iskw/agent-works' && (('environment' in assertion && assertion.environment == 'dev' && assertion.ref == 'refs/heads/main' && (assertion.job_workflow_ref == 'yu-iskw/agent-works/.github/workflows/deploy-dev.yml@refs/heads/main' || assertion.job_workflow_ref == 'yu-iskw/agent-works/.github/workflows/build-dev-images.yml@refs/heads/main')) || ((assertion.event_name == 'pull_request' && assertion.job_workflow_ref.startsWith('yu-iskw/agent-works/.github/workflows/infra-plan.yml@refs/pull/')) || (assertion.event_name == 'workflow_dispatch' && assertion.ref == 'refs/heads/main' && assertion.job_workflow_ref == 'yu-iskw/agent-works/.github/workflows/infra-plan.yml@refs/heads/main'))))"
+wif_attribute_mapping = tomap({
+  "attribute.access" = "'environment' in assertion && assertion.environment == 'dev' && assertion.ref == 'refs/heads/main' && (assertion.job_workflow_ref == 'yu-iskw/agent-works/.github/workflows/deploy-dev.yml@refs/heads/main' || assertion.job_workflow_ref == 'yu-iskw/agent-works/.github/workflows/build-dev-images.yml@refs/heads/main') ? 'dev' : (((assertion.event_name == 'pull_request' && assertion.job_workflow_ref.startsWith('yu-iskw/agent-works/.github/workflows/infra-plan.yml@refs/pull/')) || (assertion.event_name == 'workflow_dispatch' && assertion.ref == 'refs/heads/main' && assertion.job_workflow_ref == 'yu-iskw/agent-works/.github/workflows/infra-plan.yml@refs/heads/main')) ? 'plan' : 'denied')"
+  "attribute.job_workflow_ref" = "assertion.job_workflow_ref"
+  "attribute.repository" = "assertion.repository"
+  "google.subject" = "assertion.sub"
+})
+wif_provider = "projects/950499514451/locations/global/workloadIdentityPools/aw-github/providers/github"
