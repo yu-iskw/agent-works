@@ -22,6 +22,7 @@ services:
       - node-modules-root:/workspace/node_modules
       - node-modules-api:/workspace/apps/api/node_modules
       - node-modules-web:/workspace/apps/web/node_modules
+      - node-modules-agent-runtime:/workspace/packages/agent-runtime/node_modules
       - node-modules-api-contract:/workspace/packages/api-contract/node_modules
       - node-modules-cli:/workspace/packages/cli/node_modules
       - node-modules-common:/workspace/packages/common/node_modules

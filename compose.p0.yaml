@@ -163,6 +163,7 @@ volumes:
   p0-app:
   p0-pnpm-store:
   p0-postgres-data:
+  node-modules-agent-runtime:
   node-modules-api-contract:
   node-modules-api:
   node-modules-cli:

@@ -12,6 +12,7 @@ RUN mkdir -p /home/dev /pnpm-store \
     /workspace/node_modules \
     /workspace/apps/api/node_modules \
     /workspace/apps/web/node_modules \
+    /workspace/packages/agent-runtime/node_modules \
     /workspace/packages/api-contract/node_modules \
     /workspace/packages/cli/node_modules \
     /workspace/packages/common/node_modules \

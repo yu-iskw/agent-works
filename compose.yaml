@@ -244,6 +244,7 @@ services:
 volumes:
   postgres-data:
   otel-traces:
+  node-modules-agent-runtime:
   node-modules-api-contract:
   node-modules-api:
   node-modules-cli:
