@@ -3,7 +3,8 @@
 # NO Vertex calls: no --vertex, no seeding. Asserts the ledger is unchanged, then brings the stack down.
 #   bash docs/plans/evidence/demo/host/06-doctor-recheck.sh
 set -uo pipefail
-LOG_NAME=06-doctor-recheck
+export LOG_NAME=06-doctor-recheck
+# shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"
 
 require_budget 0

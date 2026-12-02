@@ -9,7 +9,8 @@
 # calls, so it is the cheap way to find out. If it fails there, the fix is a devsrc-volume override that
 # run.mjs cannot take without a repo change, so report it instead of working around it.
 set -uo pipefail
-LOG_NAME=03b-m1-bots
+export LOG_NAME=03b-m1-bots
+# shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"
 
 sh_ "docker ps -a --format '{{.Names}}' | grep -E 'aw-m1' || echo '(no aw-m1 containers before)'"

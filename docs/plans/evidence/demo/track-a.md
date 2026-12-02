@@ -54,7 +54,7 @@ Fix 3 was a false fail, not a leak. The other 30 doctor checks passed in the 10:
 
 Command (host, `03-offline-checks.sh`, log `03-offline-checks.log`): `pnpm exec vitest run apps/api/src/routes/schedules-routes.test.ts`
 
-```
+```text
 [2026-12-02 10:08:50 JST] $ pnpm exec vitest run apps/api/src/routes/schedules-routes.test.ts
  Test Files  1 passed (1)
       Tests  20 passed (20)
@@ -69,7 +69,7 @@ Why it ran on the host. My Claude sandbox hides `credentials*` files, so `packag
 
 Command: `pnpm exec vitest run e2e/contract/incident-flow.contract.test.ts`
 
-```
+```text
 [2026-12-02 10:08:53 JST] $ pnpm exec vitest run e2e/contract/incident-flow.contract.test.ts
  Test Files  1 passed (1)
       Tests  9 passed (9)
@@ -82,7 +82,7 @@ Scope. The incident-analysis skill flow contract. The browser spec `e2e/web/inci
 
 Commands (all `--no-write`, so tracked `evals/results/*.json` are untouched):
 
-```
+```text
 [10:08:55] $ node scripts/release-gate.mjs --no-write
 {"evidence":"offline-fakes-only","cases":102,"deferred":4,"gate":{"passed":true,"thresholdStatus":"UNAPPROVED_PLACEHOLDER","realServicesGatePassed":false,"failures":[]}}
 exit=0

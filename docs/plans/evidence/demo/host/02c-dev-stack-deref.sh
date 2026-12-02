@@ -7,7 +7,8 @@
 # Smoke and Playwright run from the worktree. Volumes are kept on down.
 #   bash docs/plans/evidence/demo/host/02c-dev-stack-deref.sh
 set -uo pipefail
-LOG_NAME=02c-dev-stack-deref
+export LOG_NAME=02c-dev-stack-deref
+# shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"
 
 WT="$PWD"

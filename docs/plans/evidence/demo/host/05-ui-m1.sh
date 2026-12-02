@@ -5,7 +5,8 @@
 # Not run: --with-approval (about 8 calls), ui:doctor --vertex, journeys, evidence --run.
 #   bash docs/plans/evidence/demo/host/05-ui-m1.sh
 set -uo pipefail
-LOG_NAME=05-ui-m1
+export LOG_NAME=05-ui-m1
+# shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"
 
 CAMPAIGN=demo-2026-12-02

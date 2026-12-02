@@ -4,12 +4,15 @@
 # Enforcement: WORKBENCH_MAX_MODEL_CALLS = vertex ledger used + 1, so a second flagship call is refused.
 #   bash docs/plans/evidence/demo/host/04-p0-real.sh
 set -uo pipefail
-LOG_NAME=04-p0-real
+export LOG_NAME=04-p0-real
+# shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"
 
 export AW_P0_GOOGLE_CLOUD_PROJECT=<sandbox-project>
 export AW_P0_GOOGLE_CLOUD_LOCATION=global
-export HOST_UID="$(id -u)" HOST_GID="$(id -g)"
+HOST_UID="$(id -u)"
+HOST_GID="$(id -g)"
+export HOST_UID HOST_GID
 P0=(docker compose -f compose.p0.yaml)
 
 # Tracked files this run rewrites (artifacts/p0/results-*.json, vertex-smoke.json, real-llm-evidence.json).
@@ -64,7 +67,7 @@ mkdir -p "$SAVE"
 git status --porcelain -- artifacts/p0 | sed 's/^...//' | while read -r f; do
 	case "$f" in */videos/* | */test-results/*) echo "not copied (large): $f" ;; *)
 		mkdir -p "$SAVE/$(dirname "${f#artifacts/p0/}")"
-		[ -d "$f" ] && cp -R "$f"/. "$SAVE/${f#artifacts/p0/}/" || cp "$f" "$SAVE/${f#artifacts/p0/}"
+		if [ -d "$f" ]; then cp -R "$f"/. "$SAVE/${f#artifacts/p0/}/"; else cp "$f" "$SAVE/${f#artifacts/p0/}"; fi
 		;;
 	esac
 done

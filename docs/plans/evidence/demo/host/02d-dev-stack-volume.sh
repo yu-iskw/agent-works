@@ -7,7 +7,8 @@
 # Volumes of the stack are kept on down; only our scratch volume demo-sandbox_devsrc is removed.
 #   bash docs/plans/evidence/demo/host/02d-dev-stack-volume.sh
 set -uo pipefail
-LOG_NAME=02d-dev-stack-volume
+export LOG_NAME=02d-dev-stack-volume
+# shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"
 
 VOL=demo-sandbox_devsrc

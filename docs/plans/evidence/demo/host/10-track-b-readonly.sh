@@ -8,7 +8,7 @@ export CLOUDSDK_CORE_DISABLE_PROMPTS=1
 export TZ=Asia/Tokyo
 P=<sandbox-project>
 R=asia-northeast1
-cd /Users/yu/orca/workspaces/agent-works/demo-sandbox
+cd /Users/yu/orca/workspaces/agent-works/demo-sandbox || exit
 OUT=docs/plans/evidence/demo/track-b-raw
 LOG=docs/plans/evidence/demo/logs/10-track-b-readonly.log
 : >"$LOG"

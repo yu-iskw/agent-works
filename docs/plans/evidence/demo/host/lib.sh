@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Shared helpers for host scripts 03b, 04, 05. Source it after setting LOG_NAME.
 export PATH="$HOME/.rd/bin:$PATH"
 export DOCKER_HOST="unix://$HOME/.rd/docker.sock"
@@ -85,7 +86,7 @@ snapshot_probe() {
 # dev/p0). Not the toolbox: that image also carries Postgres 16 and git, which a root install does not need.
 # usage: prime_root_node_modules <compose-project> <compose-file> <builder-service> <builder-image>
 prime_root_node_modules() {
-	local proj="$1" file="$2" svc="$3" src="$1_devsrc" nm="$1_node-modules-root" store="$1_pnpm-store"
+	local file="$2" svc="$3" src="$1_devsrc" nm="$1_node-modules-root" store="$1_pnpm-store"
 	printf '\n[%s] priming %s (scratch volume %s)\n' "$(ts)" "$nm" "$src"
 	if docker run --rm -v "$nm":/n:ro node:24.13.0-bookworm-slim sh -c 'test -x /n/.bin/playwright && test -d /n/postgres' >/dev/null 2>&1; then
 		echo "already primed: $nm has .bin/playwright and postgres"
