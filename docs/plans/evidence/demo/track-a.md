@@ -1,6 +1,6 @@
 # Track A results (local Compose, real Vertex budget 8)
 
-Run on 2026-12-02 (JST), worktree `yu-iskw/demo-sandbox`. Scope: local Compose with real Vertex Gemini in `<sandbox-project>`, nothing deployed, no Terraform, no gcloud writes. Every row names its log under `docs/plans/evidence/demo/logs/`. Plan: `plan.md`. Track B is in `track-b.md`.
+Run on 2026-12-02 (JST), worktree `yu-iskw/demo-sandbox`. Scope: local Compose with real Vertex Gemini in `<sandbox-project>`, nothing deployed, no Terraform, no gcloud writes. Every row names its log under `docs/plans/evidence/demo/logs/`. The raw `logs/` directory is intentionally git-ignored (local-only) except `vertex-calls.tsv`, so the cited log paths exist only on the host that ran the steps. Plan: `plan.md`. Track B is in `track-b.md`.
 
 ## Vertex ledger: 3 of 8 calls spent
 
@@ -159,7 +159,7 @@ Two repo defects found on the way (both fixed and committed signed by the superv
 | 1 (`attempt1-patches-enoent`) | M1 builder exit 254: pnpm `ENOENT /app/patches/postgres@3.4.9.patch`                                                            | `pnpm-workspace.yaml` `patchedDependencies` lists two patch files (postgres one added by #209), but `dev/m1/build.sh` and `dev/p0/build.sh` snapshot a fixed path list without `patches/`                                                                                                                               | bc899e4: add `patches` to both lists                                                                 |
 | 2 (`attempt2-toolbox-eperm`)  | toolbox `pnpm install` failed with `EPERM open /workspace/packages/agent-runtime/node_modules/@agent-works/domain/package.json` | `dev/compose.node.yaml` overlays a named volume on every workspace package's `node_modules` except `packages/agent-runtime` (same gap in `dev/Dockerfile`), so the toolbox read the host's macOS pnpm symlinks for that one package. Fatal on sshfs, and it mixes macOS `node_modules` into a Linux toolbox on any host | f35afc4: add `node-modules-agent-runtime` in the overlay, the Dockerfile and the three compose files |
 
-Both defects would also hit a fresh clone, not just this Mac. The 03d gate log notes `node-dev` cannot be built standalone (its volumes are declared by the parent compose files), so the p0 toolbox image cannot be built on its own either. P0 therefore installs through the `aw-p0:local` builder image instead (see `04-p0-real.sh`).
+Both defects would also hit a fresh clone, not just this Mac. A related build gap is also fixed in the next commit: `dev/compose.node.yaml` was not a valid compose project on its own (`node-dev` referred to an undefined volume), and `dev/toolbox.Dockerfile` was `FROM aw-dev-node:local`, an undeclared dependency on a locally pre-built image, so the P0 toolbox image could not be built on a clean daemon. The toolbox is now a stage of `dev/Dockerfile`. `04-p0-real.sh` still installs through the lighter `aw-p0:local` builder image, because a root install does not need the Postgres 16 and git layers.
 
 ## Capability 2: P0 governed workbench with real Gemini (04, 10:43 to 10:45 JST). PASS
 

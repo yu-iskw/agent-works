@@ -82,7 +82,7 @@ snapshot_probe() {
 # and p0-e2e.mjs never fills it. This fills it from a scratch volume (symlinks intact) BEFORE any Vertex
 # call, with `pnpm install` run inside a container, and verifies the result. Stops the script on failure.
 # The install image is the project builder image (aw-p0:local: node + pnpm 11.0.5, built standalone from
-# dev/p0). NOT the toolbox: that is FROM aw-dev-node:local, which cannot be built standalone any more.
+# dev/p0). Not the toolbox: that image also carries Postgres 16 and git, which a root install does not need.
 # usage: prime_root_node_modules <compose-project> <compose-file> <builder-service> <builder-image>
 prime_root_node_modules() {
 	local proj="$1" file="$2" svc="$3" src="$1_devsrc" nm="$1_node-modules-root" store="$1_pnpm-store"
