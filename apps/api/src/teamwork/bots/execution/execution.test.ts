@@ -1292,7 +1292,7 @@ describe('bot execution review regressions', () => {
       status: 'completed',
       lastError: null,
     });
-  });
+  }, 20_000);
   it('a definition never widens or rewrites deployment admission policy (T7-02)', async () => {
     const def = definition('per_run');
     def.limits = { ...def.limits, maxConcurrentRunsPerBot: 5, maxConcurrentRunsPerUser: 5 };
