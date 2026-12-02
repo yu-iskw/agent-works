@@ -201,5 +201,10 @@ artifacts/ui/usability/
 artifacts/ui/journeys/
 artifacts/ui/contact-sheet.html
 
+# Sandbox demo evidence: raw logs stay local (ignored by `logs` above); only the Vertex call ledger is tracked.
+!docs/plans/evidence/demo/logs/
+docs/plans/evidence/demo/logs/*
+!docs/plans/evidence/demo/logs/vertex-calls.tsv
+
 # Process core dumps at the repository root
 /core
