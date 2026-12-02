@@ -3,7 +3,7 @@
 # sources are unchanged, so `docker compose up` stays fast and never rewrites files under
 # running services.
 set -eu
-paths='package.json pnpm-lock.yaml pnpm-workspace.yaml apps packages agents/skills contracts schemas fixtures dev/p0'
+paths='package.json pnpm-lock.yaml pnpm-workspace.yaml apps packages agents/skills contracts schemas fixtures patches dev/p0'
 filters="--filter @agent-works/api... --filter @agent-works/web... --filter @agent-works/fakes..."
 snapshot() {
 	# shellcheck disable=SC2086
