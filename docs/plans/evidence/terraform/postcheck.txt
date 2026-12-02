@@ -1,0 +1,233 @@
+========================================================================
+POSTCHECK bootstrap (Yu ADC, no impersonation, temp GCS override, plan only)
+========================================================================
+Initializing the backend...
+
+Successfully configured the backend "gcs"! Terraform will automatically
+use this backend unless the backend configuration changes.
+
+Initializing modules...
+- baseline in ../modules/project_baseline
+- terraform_roles in ../modules/project_iam
+- dev_iam in ../modules/project_iam
+
+Initializing provider plugins...
+- Reusing previous version of hashicorp/google from the dependency lock file
+- Installing hashicorp/google v8.5.0...
+- Installed hashicorp/google v8.5.0 (signed by HashiCorp)
+
+
+Warning: Provider development overrides are in effect
+
+The following provider development overrides are set in the CLI
+configuration:
+ - hashicorp.com/edu/hashicups-pf in /Users/yu/local/src/github/terraform-provider-hashicups-pf
+ - github.com/yu-iskw/lightdash in /Users/yu/local/src/github/terraform-provider-lightdash
+ - github.com/<org-github>/lightdash in /Users/yu/.cursor/worktrees/terraform-provider-lightdash/5fit
+
+These providers are not installed as part of init since they were
+overwritten. If this is unintentional please re-run without the development
+overrides set.
+Terraform has been successfully initialized!
+
+
+Warning: Provider development overrides are in effect
+
+The following provider development overrides are set in the CLI
+configuration:
+ - hashicorp.com/edu/hashicups-pf in /Users/yu/local/src/github/terraform-provider-hashicups-pf
+ - github.com/yu-iskw/lightdash in /Users/yu/local/src/github/terraform-provider-lightdash
+ - github.com/<org-github>/lightdash in /Users/yu/.cursor/worktrees/terraform-provider-lightdash/5fit
+
+The behavior may therefore not match any released version of the provider and
+applying changes may cause the state to become incompatible with published
+releases.
+data.google_project.dev: Reading...
+module.baseline.google_project_service.api["iam.googleapis.com"]: Refreshing state... [id=<sandbox-project>/iam.googleapis.com]
+module.baseline.google_project_service.api["storage.googleapis.com"]: Refreshing state... [id=<sandbox-project>/storage.googleapis.com]
+module.baseline.google_project_service.api["cloudresourcemanager.googleapis.com"]: Refreshing state... [id=<sandbox-project>/cloudresourcemanager.googleapis.com]
+module.baseline.google_project_service.api["iamcredentials.googleapis.com"]: Refreshing state... [id=<sandbox-project>/iamcredentials.googleapis.com]
+module.baseline.google_project_service.api["serviceusage.googleapis.com"]: Refreshing state... [id=<sandbox-project>/serviceusage.googleapis.com]
+module.baseline.google_project_service.api["orgpolicy.googleapis.com"]: Refreshing state... [id=<sandbox-project>/orgpolicy.googleapis.com]
+data.google_project.dev: Read complete after 2s [id=projects/<sandbox-project>]
+google_project_iam_custom_role.state_list: Refreshing state... [id=projects/<sandbox-project>/roles/aw_state_list]
+google_project_iam_custom_role.provisioning["network"]: Refreshing state... [id=projects/<sandbox-project>/roles/aw_tf_network]
+google_service_account.terraform["aw-tf-identity"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account.terraform["aw-tf-dev"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+google_storage_bucket.state: Refreshing state... [id=<sandbox-project>-tfstate]
+google_service_account.terraform["aw-tf-plan"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account.bootstrap_state: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-tf-bootstrap@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account_iam_member.bootstrap_state_operator: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-tf-bootstrap@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountTokenCreator/user:yu.ishikawa@<org-domain>]
+google_storage_bucket_iam_member.bootstrap_state: Refreshing state... [id=b/<sandbox-project>-tfstate/roles/storage.objectAdmin/serviceAccount:aw-tf-bootstrap@<sandbox-project>.iam.gserviceaccount.com/state-prefix-aw-tf-bootstrap//resource.name.startsWith('projects/_/buckets/<sandbox-project>-tfstate/objects/bootstrap/')]
+google_service_account_iam_member.operator["aw-tf-dev"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountTokenCreator/user:yu.ishikawa@<org-domain>]
+google_storage_bucket_iam_member.applier["aw-tf-identity"]: Refreshing state... [id=b/<sandbox-project>-tfstate/roles/storage.objectAdmin/serviceAccount:aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com/state-prefix-aw-tf-identity//resource.name.startsWith('projects/_/buckets/<sandbox-project>-tfstate/objects/identity/')]
+google_storage_bucket_iam_member.plan: Refreshing state... [id=b/<sandbox-project>-tfstate/roles/storage.objectViewer/serviceAccount:aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com]
+google_storage_bucket_iam_member.dev_identity_reader: Refreshing state... [id=b/<sandbox-project>-tfstate/roles/storage.objectViewer/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com/read-identity-state//resource.name.startsWith('projects/_/buckets/<sandbox-project>-tfstate/objects/identity/')]
+google_service_account_iam_member.breakglass: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountTokenCreator/group:data-engineering@<org-domain>]
+google_storage_bucket_iam_member.applier["aw-tf-dev"]: Refreshing state... [id=b/<sandbox-project>-tfstate/roles/storage.objectAdmin/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com/state-prefix-aw-tf-dev//resource.name.startsWith('projects/_/buckets/<sandbox-project>-tfstate/objects/dev/')]
+google_service_account_iam_member.operator["aw-tf-identity"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountTokenCreator/user:yu.ishikawa@<org-domain>]
+google_service_account_iam_member.operator["aw-tf-plan"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountTokenCreator/user:yu.ishikawa@<org-domain>]
+google_storage_bucket_iam_member.bootstrap_state_list: Refreshing state... [id=b/<sandbox-project>-tfstate/projects/<sandbox-project>/roles/aw_state_list/serviceAccount:aw-tf-bootstrap@<sandbox-project>.iam.gserviceaccount.com]
+google_storage_bucket_iam_member.applier_list["aw-tf-dev"]: Refreshing state... [id=b/<sandbox-project>-tfstate/projects/<sandbox-project>/roles/aw_state_list/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+google_storage_bucket_iam_member.applier_list["aw-tf-identity"]: Refreshing state... [id=b/<sandbox-project>-tfstate/projects/<sandbox-project>/roles/aw_state_list/serviceAccount:aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com]
+google_project_iam_member.provisioning["network"]: Refreshing state... [id=<sandbox-project>/projects/<sandbox-project>/roles/aw_tf_network/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["plan/roles/secretmanager.viewer"]: Refreshing state... [id=<sandbox-project>/roles/secretmanager.viewer/serviceAccount:aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["dev/roles/workflows.admin"]: Refreshing state... [id=<sandbox-project>/roles/workflows.admin/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["dev/roles/cloudscheduler.admin"]: Refreshing state... [id=<sandbox-project>/roles/cloudscheduler.admin/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["identity/roles/iam.workloadIdentityPoolAdmin"]: Refreshing state... [id=<sandbox-project>/roles/iam.workloadIdentityPoolAdmin/serviceAccount:aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["dev/roles/iap.admin"]: Refreshing state... [id=<sandbox-project>/roles/iap.admin/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["dev/roles/secretmanager.admin"]: Refreshing state... [id=<sandbox-project>/roles/secretmanager.admin/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["dev/roles/artifactregistry.admin"]: Refreshing state... [id=<sandbox-project>/roles/artifactregistry.admin/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["plan/roles/iam.securityReviewer"]: Refreshing state... [id=<sandbox-project>/roles/iam.securityReviewer/serviceAccount:aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["identity/roles/iam.serviceAccountAdmin"]: Refreshing state... [id=<sandbox-project>/roles/iam.serviceAccountAdmin/serviceAccount:aw-tf-identity@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["dev/roles/serviceusage.serviceUsageAdmin"]: Refreshing state... [id=<sandbox-project>/roles/serviceusage.serviceUsageAdmin/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["dev/roles/logging.configWriter"]: Refreshing state... [id=<sandbox-project>/roles/logging.configWriter/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["plan/roles/viewer"]: Refreshing state... [id=<sandbox-project>/roles/viewer/serviceAccount:aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com]
+module.terraform_roles.google_project_iam_member.grant["dev/roles/run.admin"]: Refreshing state... [id=<sandbox-project>/roles/run.admin/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+module.dev_iam.google_project_iam_member.grant["dev-1/roles/resourcemanager.projectIamAdmin"]: Refreshing state... [id=<sandbox-project>/roles/resourcemanager.projectIamAdmin/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com/approved-runtime-roles-only-1//api.getAttribute('iam.googleapis.com/modifiedGrantsByRole', []).hasOnly(["projects/<sandbox-project>/roles/pilot_durable_tasks_adapter","roles/aiplatform.user","roles/artifactregistry.writer","roles/bigquery.dataViewer","roles/bigquery.jobUser","roles/cloudkms.cryptoKeyEncrypterDecrypter","roles/cloudsql.client","roles/cloudsql.instanceUser"])]
+module.dev_iam.google_project_iam_member.grant["dev-2/roles/resourcemanager.projectIamAdmin"]: Refreshing state... [id=<sandbox-project>/roles/resourcemanager.projectIamAdmin/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com/approved-runtime-roles-only-2//api.getAttribute('iam.googleapis.com/modifiedGrantsByRole', []).hasOnly(["roles/cloudtrace.agent","roles/iam.serviceAccountUser","roles/logging.logWriter","roles/monitoring.metricWriter","roles/run.developer","roles/run.invoker","roles/secretmanager.secretAccessor","roles/workflows.invoker"])]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+========================================================================
+POSTCHECK identity/dev (in-code aw-tf-identity impersonation, plan only)
+========================================================================
+Initializing the backend...
+
+Successfully configured the backend "gcs"! Terraform will automatically
+use this backend unless the backend configuration changes.
+
+Initializing modules...
+- github_wif in ../../modules/github_wif
+
+Initializing provider plugins...
+- Finding hashicorp/google versions matching "8.5.0"...
+- Installing hashicorp/google v8.5.0...
+- Installed hashicorp/google v8.5.0 (signed by HashiCorp)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+
+Warning: Provider development overrides are in effect
+
+The following provider development overrides are set in the CLI
+configuration:
+ - hashicorp.com/edu/hashicups-pf in /Users/yu/local/src/github/terraform-provider-hashicups-pf
+ - github.com/yu-iskw/lightdash in /Users/yu/local/src/github/terraform-provider-lightdash
+ - github.com/<org-github>/lightdash in /Users/yu/.cursor/worktrees/terraform-provider-lightdash/5fit
+
+These providers are not installed as part of init since they were
+overwritten. If this is unintentional please re-run without the development
+overrides set.
+Terraform has been successfully initialized!
+
+
+Warning: Provider development overrides are in effect
+
+The following provider development overrides are set in the CLI
+configuration:
+ - hashicorp.com/edu/hashicups-pf in /Users/yu/local/src/github/terraform-provider-hashicups-pf
+ - github.com/yu-iskw/lightdash in /Users/yu/local/src/github/terraform-provider-lightdash
+ - github.com/<org-github>/lightdash in /Users/yu/.cursor/worktrees/terraform-provider-lightdash/5fit
+
+The behavior may therefore not match any released version of the provider and
+applying changes may cause the state to become incompatible with published
+releases.
+google_service_account.runtime["workflow"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-workflow@<sandbox-project>.iam.gserviceaccount.com]
+module.github_wif.google_iam_workload_identity_pool.github: Refreshing state... [id=projects/<sandbox-project>/locations/global/workloadIdentityPools/aw-github]
+google_service_account.runtime["tool_broker"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account.runtime["api"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-api@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account.runtime["deployer"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-deployer@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account.runtime["scheduler"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-scheduler@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account.runtime["web"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-web@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account_iam_member.attach["terraform/scheduler"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-scheduler@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountUser/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account_iam_member.attach["terraform/workflow"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-workflow@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountUser/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account_iam_member.attach["terraform/web"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-web@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountUser/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account_iam_member.attach["deployer/api"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-api@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountUser/serviceAccount:aw-deployer@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account_iam_member.attach["terraform/api"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-api@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountUser/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account_iam_member.attach["terraform/deployer"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-deployer@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountUser/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account_iam_member.attach["deployer/web"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-web@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountUser/serviceAccount:aw-deployer@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account_iam_member.attach["terraform/tool_broker"]: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com/roles/iam.serviceAccountUser/serviceAccount:aw-tf-dev@<sandbox-project>.iam.gserviceaccount.com]
+google_service_account_iam_member.plan_wif: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-tf-plan@<sandbox-project>.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principalSet://iam.googleapis.com/projects/950499514451/locations/global/workloadIdentityPools/aw-github/attribute.access/plan]
+google_service_account_iam_member.deployer_wif: Refreshing state... [id=projects/<sandbox-project>/serviceAccounts/aw-deployer@<sandbox-project>.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principalSet://iam.googleapis.com/projects/950499514451/locations/global/workloadIdentityPools/aw-github/attribute.access/dev]
+module.github_wif.google_iam_workload_identity_pool_provider.github: Refreshing state... [id=projects/<sandbox-project>/locations/global/workloadIdentityPools/aw-github/providers/github]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+========================================================================
+POSTCHECK environments/dev (in-code aw-tf-dev impersonation, plan only)
+========================================================================
+
+Warning: Provider development overrides are in effect
+
+The following provider development overrides are set in the CLI
+configuration:
+ - hashicorp.com/edu/hashicups-pf in /Users/yu/local/src/github/terraform-provider-hashicups-pf
+ - github.com/yu-iskw/lightdash in /Users/yu/local/src/github/terraform-provider-lightdash
+ - github.com/<org-github>/lightdash in /Users/yu/.cursor/worktrees/terraform-provider-lightdash/5fit
+
+The behavior may therefore not match any released version of the provider and
+applying changes may cause the state to become incompatible with published
+releases.
+data.terraform_remote_state.identity[0]: Reading...
+module.baseline.google_project_service.api["drive.googleapis.com"]: Refreshing state... [id=<sandbox-project>/drive.googleapis.com]
+module.baseline.google_project_service.api["monitoring.googleapis.com"]: Refreshing state... [id=<sandbox-project>/monitoring.googleapis.com]
+module.baseline.google_project_service.api["secretmanager.googleapis.com"]: Refreshing state... [id=<sandbox-project>/secretmanager.googleapis.com]
+module.baseline.google_project_service.api["billingbudgets.googleapis.com"]: Refreshing state... [id=<sandbox-project>/billingbudgets.googleapis.com]
+module.baseline.google_project_service.api["calendar-json.googleapis.com"]: Refreshing state... [id=<sandbox-project>/calendar-json.googleapis.com]
+module.baseline.google_project_service.api["logging.googleapis.com"]: Refreshing state... [id=<sandbox-project>/logging.googleapis.com]
+module.baseline.google_project_service.api["serviceusage.googleapis.com"]: Refreshing state... [id=<sandbox-project>/serviceusage.googleapis.com]
+module.baseline.google_project_service.api["cloudresourcemanager.googleapis.com"]: Refreshing state... [id=<sandbox-project>/cloudresourcemanager.googleapis.com]
+module.baseline.google_project_service.api["cloudtrace.googleapis.com"]: Refreshing state... [id=<sandbox-project>/cloudtrace.googleapis.com]
+data.terraform_remote_state.identity[0]: Read complete after 1s
+module.baseline.google_project_service.api["compute.googleapis.com"]: Refreshing state... [id=<sandbox-project>/compute.googleapis.com]
+module.baseline.google_project_service.api["artifactregistry.googleapis.com"]: Refreshing state... [id=<sandbox-project>/artifactregistry.googleapis.com]
+module.baseline.google_project_service.api["iap.googleapis.com"]: Refreshing state... [id=<sandbox-project>/iap.googleapis.com]
+module.baseline.google_project_service.api["storage.googleapis.com"]: Refreshing state... [id=<sandbox-project>/storage.googleapis.com]
+module.baseline.google_project_service.api["sts.googleapis.com"]: Refreshing state... [id=<sandbox-project>/sts.googleapis.com]
+module.baseline.google_project_service.api["iamcredentials.googleapis.com"]: Refreshing state... [id=<sandbox-project>/iamcredentials.googleapis.com]
+module.baseline.google_project_service.api["docs.googleapis.com"]: Refreshing state... [id=<sandbox-project>/docs.googleapis.com]
+module.baseline.google_project_service.api["orgpolicy.googleapis.com"]: Refreshing state... [id=<sandbox-project>/orgpolicy.googleapis.com]
+module.baseline.google_project_service.api["run.googleapis.com"]: Refreshing state... [id=<sandbox-project>/run.googleapis.com]
+module.baseline.google_project_service.api["aiplatform.googleapis.com"]: Refreshing state... [id=<sandbox-project>/aiplatform.googleapis.com]
+module.baseline.google_project_service.api["gmail.googleapis.com"]: Refreshing state... [id=<sandbox-project>/gmail.googleapis.com]
+module.baseline.google_project_service.api["iam.googleapis.com"]: Refreshing state... [id=<sandbox-project>/iam.googleapis.com]
+module.baseline.google_project_service.api["cloudidentity.googleapis.com"]: Refreshing state... [id=<sandbox-project>/cloudidentity.googleapis.com]
+module.project_iam.google_project_iam_member.grant["web/roles/monitoring.metricWriter"]: Refreshing state... [id=<sandbox-project>/roles/monitoring.metricWriter/serviceAccount:aw-web@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["api/roles/cloudtrace.agent"]: Refreshing state... [id=<sandbox-project>/roles/cloudtrace.agent/serviceAccount:aw-api@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["api/roles/aiplatform.user"]: Refreshing state... [id=<sandbox-project>/roles/aiplatform.user/serviceAccount:aw-api@<sandbox-project>.iam.gserviceaccount.com]
+module.network[0].google_compute_network.vpc: Refreshing state... [id=projects/<sandbox-project>/global/networks/aw-dev]
+module.project_iam.google_project_iam_member.grant["web/roles/cloudtrace.agent"]: Refreshing state... [id=<sandbox-project>/roles/cloudtrace.agent/serviceAccount:aw-web@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["tool_broker/roles/cloudtrace.agent"]: Refreshing state... [id=<sandbox-project>/roles/cloudtrace.agent/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["api/roles/logging.logWriter"]: Refreshing state... [id=<sandbox-project>/roles/logging.logWriter/serviceAccount:aw-api@<sandbox-project>.iam.gserviceaccount.com]
+module.artifact_registry.google_artifact_registry_repository.images: Refreshing state... [id=projects/<sandbox-project>/locations/asia-northeast1/repositories/aw-images]
+module.project_iam.google_project_iam_member.grant["web/roles/logging.logWriter"]: Refreshing state... [id=<sandbox-project>/roles/logging.logWriter/serviceAccount:aw-web@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["api/roles/monitoring.metricWriter"]: Refreshing state... [id=<sandbox-project>/roles/monitoring.metricWriter/serviceAccount:aw-api@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["workflow/roles/logging.logWriter"]: Refreshing state... [id=<sandbox-project>/roles/logging.logWriter/serviceAccount:aw-workflow@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["tool_broker/roles/logging.logWriter"]: Refreshing state... [id=<sandbox-project>/roles/logging.logWriter/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+module.project_iam.google_project_iam_member.grant["tool_broker/roles/monitoring.metricWriter"]: Refreshing state... [id=<sandbox-project>/roles/monitoring.metricWriter/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+module.secrets.google_secret_manager_secret.container["drive-worker-token"]: Refreshing state... [id=projects/<sandbox-project>/secrets/drive-worker-token]
+module.secrets.google_secret_manager_secret.container["google-oauth-client-id"]: Refreshing state... [id=projects/<sandbox-project>/secrets/google-oauth-client-id]
+module.secrets.google_secret_manager_secret.container["oauth-client-secret"]: Refreshing state... [id=projects/<sandbox-project>/secrets/oauth-client-secret]
+module.secrets.google_secret_manager_secret.container["google-oauth-client-secret"]: Refreshing state... [id=projects/<sandbox-project>/secrets/google-oauth-client-secret]
+module.artifact_registry.google_artifact_registry_repository_iam_member.grant["writer/aw-deployer@<sandbox-project>.iam.gserviceaccount.com"]: Refreshing state... [id=projects/<sandbox-project>/locations/asia-northeast1/repositories/aw-images/roles/artifactregistry.writer/serviceAccount:aw-deployer@<sandbox-project>.iam.gserviceaccount.com]
+module.network[0].google_compute_subnetwork.direct: Refreshing state... [id=projects/<sandbox-project>/regions/asia-northeast1/subnetworks/aw-dev-direct]
+module.secrets.google_secret_manager_secret_iam_member.grant["drive-worker-token/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"]: Refreshing state... [id=projects/<sandbox-project>/secrets/drive-worker-token/roles/secretmanager.secretAccessor/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+module.secrets.google_secret_manager_secret_iam_member.grant["google-oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"]: Refreshing state... [id=projects/<sandbox-project>/secrets/google-oauth-client-secret/roles/secretmanager.secretAccessor/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+module.secrets.google_secret_manager_secret_iam_member.grant["oauth-client-secret/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"]: Refreshing state... [id=projects/<sandbox-project>/secrets/oauth-client-secret/roles/secretmanager.secretAccessor/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+module.secrets.google_secret_manager_secret_iam_member.grant["google-oauth-client-id/accessor/aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com"]: Refreshing state... [id=projects/<sandbox-project>/secrets/google-oauth-client-id/roles/secretmanager.secretAccessor/serviceAccount:aw-tool-broker@<sandbox-project>.iam.gserviceaccount.com]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
