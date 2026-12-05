@@ -26,8 +26,6 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - nanoid@3.3.18
   - cross-spawn@7.1.2
-  # remove after 2026-12-05 15:01 JST (7-day window for 8.0.2 ends), Yu-approved 2026-12-02
-  - tar@8.0.2
   # SBOM / osv-scanner fixes (published within 7d quarantine window)
   - vitest
   - '@vitest/coverage-v8'
