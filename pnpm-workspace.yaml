@@ -20,6 +20,7 @@ allowBuilds:
   ssh2: false
   unrs-resolver: true
 
+# GHSA-288g-9q44-phgg: keep pnpm >= 11.28.0 (repo pins 11.29.1); do not put ${VAR} placeholders in userAgent.
 # Migrated from package.json#pnpm (pnpm 11 no longer reads that field)
 # Allow urgent patched versions blocked by the 7-day quarantine.
 # Allow urgent patched versions blocked by the 7-day quarantine.

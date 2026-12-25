@@ -85,9 +85,9 @@
     "vitest": "^4.1.12",
     "zod": "4.6.7"
   },
-  "packageManager": "pnpm@11.0.5",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
     "node": ">=22",
-    "pnpm": ">=11.0.5"
+    "pnpm": ">=11.28.0"
   }
 }

@@ -5,7 +5,7 @@
 # output, owned by root and run as `node`. Configuration and secrets arrive from Cloud Run at run
 # time; Cloud Run sets PORT and both servers default to 8080.
 FROM node:24.13.0-bookworm-slim AS build
-RUN npm install --global pnpm@11.0.5
+RUN npm install --global pnpm@11.29.1
 ENV CI=true
 WORKDIR /repo
 COPY . .
