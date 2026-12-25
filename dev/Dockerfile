@@ -2,7 +2,7 @@ FROM node:24.13.0-bookworm-slim AS dev
 
 # nodemon polls (-L) because inotify events do not cross the host-to-VM bind mount
 # on macOS and Windows, so `node --watch` would never fire.
-RUN npm install --global pnpm@11.0.5 nodemon@3.1.10 \
+RUN npm install --global pnpm@11.29.1 nodemon@3.1.10 \
   && npm cache clean --force
 
 # The container runs as the host UID (compose `user:`), which has no passwd entry
